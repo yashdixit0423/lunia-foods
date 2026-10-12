@@ -1,0 +1,38 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+.vercel/
+.netlify/
+
+# env — never commit real keys
+.env
+.env.*
+!.env.example
+
+# test & tooling output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+supabase/.temp/
+supabase/.branches/
+
+# OS / editor
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# reference images
+# images/ is the owner's drop folder; assets/reference/ is the tracked copy.
+/images/
+# Excluded from the site and from version control (see docs/ASSET_MANIFEST.md):
+#  - public-figure advert (legal / implied-endorsement risk)
+#  - wheat infographic with unverified health claims
+assets/reference/WhatsApp Image 2026-10-12 at 13.30.44 (3).jpeg
+assets/reference/WhatsApp Image 2026-10-12 at 13.30.44.jpeg

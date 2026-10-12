@@ -1,0 +1,308 @@
+{
+  "lunia-logo-interim": {
+    "source": "assets/derived/lunia-logo-interim.png",
+    "kind": "logo",
+    "purpose": "Header/footer logo — INTERIM masked crop of the serif lockup (Sooji front). Replace with master vector.",
+    "interim": true,
+    "width": 384,
+    "height": 312,
+    "variants": [
+      {
+        "width": 192,
+        "height": 156,
+        "avif": "/images/lunia-logo-interim-192.avif",
+        "webp": "/images/lunia-logo-interim-192.webp",
+        "avifBytes": 12644,
+        "webpBytes": 19298
+      },
+      {
+        "width": 384,
+        "height": 312,
+        "avif": "/images/lunia-logo-interim-384.avif",
+        "webp": "/images/lunia-logo-interim-384.webp",
+        "avifBytes": 20557,
+        "webpBytes": 31720
+      }
+    ]
+  },
+  "bhoramdev-5kg-pack": {
+    "source": "assets/derived/bhoramdev-5kg-pack-interim.jpg",
+    "kind": "product",
+    "purpose": "Bhoramdev 5 kg real pack photo, cropped tight (image A). Product gallery / hero pack until pro pack shots exist.",
+    "interim": true,
+    "width": 940,
+    "height": 1200,
+    "variants": [
+      {
+        "width": 480,
+        "height": 613,
+        "avif": "/images/bhoramdev-5kg-pack-480.avif",
+        "webp": "/images/bhoramdev-5kg-pack-480.webp",
+        "avifBytes": 26485,
+        "webpBytes": 40446
+      },
+      {
+        "width": 768,
+        "height": 980,
+        "avif": "/images/bhoramdev-5kg-pack-768.avif",
+        "webp": "/images/bhoramdev-5kg-pack-768.webp",
+        "avifBytes": 52627,
+        "webpBytes": 76694
+      },
+      {
+        "width": 940,
+        "height": 1200,
+        "avif": "/images/bhoramdev-5kg-pack-940.avif",
+        "webp": "/images/bhoramdev-5kg-pack-940.webp",
+        "avifBytes": 70729,
+        "webpBytes": 99272
+      }
+    ]
+  },
+  "bhoramdev-5kg-facility": {
+    "source": "assets/derived/bhoramdev-5kg-facility.jpg",
+    "kind": "editorial",
+    "purpose": "Bhoramdev 5 kg pack in the facility, steel hopper behind (image B). Our Story / secondary gallery.",
+    "interim": false,
+    "width": 899,
+    "height": 1479,
+    "variants": [
+      {
+        "width": 480,
+        "height": 790,
+        "avif": "/images/bhoramdev-5kg-facility-480.avif",
+        "webp": "/images/bhoramdev-5kg-facility-480.webp",
+        "avifBytes": 33164,
+        "webpBytes": 51316
+      },
+      {
+        "width": 768,
+        "height": 1263,
+        "avif": "/images/bhoramdev-5kg-facility-768.avif",
+        "webp": "/images/bhoramdev-5kg-facility-768.webp",
+        "avifBytes": 67356,
+        "webpBytes": 100972
+      },
+      {
+        "width": 899,
+        "height": 1479,
+        "avif": "/images/bhoramdev-5kg-facility-899.avif",
+        "webp": "/images/bhoramdev-5kg-facility-899.webp",
+        "avifBytes": 89694,
+        "webpBytes": 126060
+      }
+    ]
+  },
+  "facility-gate": {
+    "source": "assets/reference/WhatsApp Image 2026-10-12 at 13.30.47.jpeg",
+    "kind": "editorial",
+    "purpose": "Facility entrance gate \"LUNIA FOODS · JFPL KAWARDHA\" (image C). Our Story. Authenticity to confirm (see manifest).",
+    "interim": false,
+    "width": 768,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 480,
+        "height": 640,
+        "avif": "/images/facility-gate-480.avif",
+        "webp": "/images/facility-gate-480.webp",
+        "avifBytes": 26211,
+        "webpBytes": 41338
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "avif": "/images/facility-gate-768.avif",
+        "webp": "/images/facility-gate-768.webp",
+        "avifBytes": 67604,
+        "webpBytes": 104120
+      }
+    ]
+  },
+  "bhoramdev-family-advert": {
+    "source": "assets/reference/WhatsApp Image 2026-10-12 at 13.30.46 (2).jpeg",
+    "kind": "mood",
+    "purpose": "Advert, wheat field (image D). Mood/art-direction only — AI-generated sack with garbled text; never a product image.",
+    "interim": false,
+    "width": 996,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 480,
+        "height": 771,
+        "avif": "/images/bhoramdev-family-advert-480.avif",
+        "webp": "/images/bhoramdev-family-advert-480.webp",
+        "avifBytes": 30803,
+        "webpBytes": 47148
+      },
+      {
+        "width": 768,
+        "height": 1234,
+        "avif": "/images/bhoramdev-family-advert-768.avif",
+        "webp": "/images/bhoramdev-family-advert-768.webp",
+        "avifBytes": 57887,
+        "webpBytes": 89884
+      },
+      {
+        "width": 996,
+        "height": 1600,
+        "avif": "/images/bhoramdev-family-advert-996.avif",
+        "webp": "/images/bhoramdev-family-advert-996.webp",
+        "avifBytes": 85514,
+        "webpBytes": 131490
+      }
+    ]
+  },
+  "bhoramdev-flour-bowl": {
+    "source": "assets/reference/PHOTO-2026-10-12-13-30-47.jpg",
+    "kind": "mood",
+    "purpose": "Advert, flour bowl + wheat on dark wood (image E). Editorial/brand mood.",
+    "interim": false,
+    "width": 1254,
+    "height": 1254,
+    "variants": [
+      {
+        "width": 480,
+        "height": 480,
+        "avif": "/images/bhoramdev-flour-bowl-480.avif",
+        "webp": "/images/bhoramdev-flour-bowl-480.webp",
+        "avifBytes": 17465,
+        "webpBytes": 28226
+      },
+      {
+        "width": 768,
+        "height": 768,
+        "avif": "/images/bhoramdev-flour-bowl-768.avif",
+        "webp": "/images/bhoramdev-flour-bowl-768.webp",
+        "avifBytes": 34469,
+        "webpBytes": 56322
+      },
+      {
+        "width": 1200,
+        "height": 1200,
+        "avif": "/images/bhoramdev-flour-bowl-1200.avif",
+        "webp": "/images/bhoramdev-flour-bowl-1200.webp",
+        "avifBytes": 62692,
+        "webpBytes": 98194
+      },
+      {
+        "width": 1254,
+        "height": 1254,
+        "avif": "/images/bhoramdev-flour-bowl-1254.avif",
+        "webp": "/images/bhoramdev-flour-bowl-1254.webp",
+        "avifBytes": 68854,
+        "webpBytes": 104678
+      }
+    ]
+  },
+  "lunia-sooji-500g-front": {
+    "source": "assets/reference/PHOTO-2026-10-12-13-30-47 2.jpg",
+    "kind": "future-catalogue",
+    "purpose": "Sooji 500 g front mockup (image I). Future catalogue — unpublished until confirmed for sale.",
+    "interim": false,
+    "width": 1088,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 480,
+        "height": 706,
+        "avif": "/images/lunia-sooji-500g-front-480.avif",
+        "webp": "/images/lunia-sooji-500g-front-480.webp",
+        "avifBytes": 23023,
+        "webpBytes": 34740
+      },
+      {
+        "width": 768,
+        "height": 1129,
+        "avif": "/images/lunia-sooji-500g-front-768.avif",
+        "webp": "/images/lunia-sooji-500g-front-768.webp",
+        "avifBytes": 45029,
+        "webpBytes": 67174
+      },
+      {
+        "width": 1088,
+        "height": 1600,
+        "avif": "/images/lunia-sooji-500g-front-1088.avif",
+        "webp": "/images/lunia-sooji-500g-front-1088.webp",
+        "avifBytes": 74738,
+        "webpBytes": 108512
+      }
+    ]
+  },
+  "lunia-maida-500g-front": {
+    "source": "assets/reference/WhatsApp Image 2026-10-12 at 13.30.46.jpeg",
+    "kind": "future-catalogue",
+    "purpose": "Maida 500 g front mockup (image J). Future catalogue.",
+    "interim": false,
+    "width": 1088,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 480,
+        "height": 706,
+        "avif": "/images/lunia-maida-500g-front-480.avif",
+        "webp": "/images/lunia-maida-500g-front-480.webp",
+        "avifBytes": 23055,
+        "webpBytes": 34590
+      },
+      {
+        "width": 768,
+        "height": 1129,
+        "avif": "/images/lunia-maida-500g-front-768.avif",
+        "webp": "/images/lunia-maida-500g-front-768.webp",
+        "avifBytes": 43353,
+        "webpBytes": 66174
+      },
+      {
+        "width": 1088,
+        "height": 1600,
+        "avif": "/images/lunia-maida-500g-front-1088.avif",
+        "webp": "/images/lunia-maida-500g-front-1088.webp",
+        "avifBytes": 71301,
+        "webpBytes": 105268
+      }
+    ]
+  },
+  "lunia-poha-1kg-front": {
+    "source": "assets/reference/WhatsApp Image 2026-10-12 at 13.30.45 (3).jpeg",
+    "kind": "future-catalogue",
+    "purpose": "Poha 1 kg front mockup (image K). Future catalogue.",
+    "interim": false,
+    "width": 1965,
+    "height": 2560,
+    "variants": [
+      {
+        "width": 480,
+        "height": 625,
+        "avif": "/images/lunia-poha-1kg-front-480.avif",
+        "webp": "/images/lunia-poha-1kg-front-480.webp",
+        "avifBytes": 16659,
+        "webpBytes": 24760
+      },
+      {
+        "width": 768,
+        "height": 1001,
+        "avif": "/images/lunia-poha-1kg-front-768.avif",
+        "webp": "/images/lunia-poha-1kg-front-768.webp",
+        "avifBytes": 33731,
+        "webpBytes": 50176
+      },
+      {
+        "width": 1200,
+        "height": 1563,
+        "avif": "/images/lunia-poha-1kg-front-1200.avif",
+        "webp": "/images/lunia-poha-1kg-front-1200.webp",
+        "avifBytes": 61922,
+        "webpBytes": 93544
+      },
+      {
+        "width": 1600,
+        "height": 2084,
+        "avif": "/images/lunia-poha-1kg-front-1600.avif",
+        "webp": "/images/lunia-poha-1kg-front-1600.webp",
+        "avifBytes": 89097,
+        "webpBytes": 137836
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+public/images
+assets
+images
+package-lock.json
+src/data/images.json
+src/types/database.ts
+PLAN.md
+CLAUDE_CODE_PROMPT.md

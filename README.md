@@ -1,0 +1,72 @@
+# Lunia Foods: storefront and admin
+
+E-commerce site for **Lunia Foods**, launching with **Bhoramdev Chakki Fresh Atta**.
+The approved plan is in [`PLAN.md`](PLAN.md) and progress is tracked in [`CHECKLIST.md`](CHECKLIST.md).
+
+> **Status: Phase 0 (foundations).** There is no storefront yet, and `/` is a `noindex` placeholder.
+
+## Stack
+
+Astro 7 (static for now, SSR adapter to come) · React 19 islands · TypeScript 6 (strictest) · Tailwind CSS 4 ·
+Supabase (Postgres, Auth, Storage, Edge Functions, RLS) · Razorpay (Phase 3, test mode) ·
+Vitest + Testing Library · Playwright · Lighthouse.
+
+TypeScript is pinned to 6.0.x because `@astrojs/check` and `typescript-eslint` do not support TS 7 yet.
+
+## Setup
+
+```bash
+nvm use            # Node 22 (Astro 7 needs ≥ 22.12)
+npm install
+cp .env.example .env   # fill in Supabase keys; never commit .env
+npx playwright install chromium
+npm run dev        # http://localhost:4321
+```
+
+The app builds and runs without `.env`. Supabase-backed features detect the missing config
+(`isSupabaseConfigured()`) and stay off.
+
+## Scripts
+
+| Script                                           | What it does                                                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev` / `build` / `preview`              | Astro dev server, production build, and a server for the build                                                                                           |
+| `npm run typecheck`                              | `astro check` + `tsc --noEmit`                                                                                                                           |
+| `npm run lint`                                   | ESLint (TS strict, Astro, jsx-a11y strict, react-hooks), zero warnings allowed                                                                           |
+| `npm run format` / `format:check`                | Prettier                                                                                                                                                 |
+| `npm run test`                                   | Vitest unit/component tests                                                                                                                              |
+| `npm run test:db`                                | Applies all migrations to a throwaway local Postgres and runs `supabase/tests/*.test.sql`. Needs Postgres binaries; set `PG_BIN` if they are not on PATH |
+| `npm run test:e2e`                               | Playwright (mobile + desktop) against the production build on port 4330                                                                                  |
+| `npm run assets:interim`                         | Rebuilds the interim logo/pack crops in `assets/derived/`                                                                                                |
+| `npm run images`                                 | Rebuilds `public/images/` (AVIF + WebP) and `src/data/images.json`                                                                                       |
+| `npm run db:types`                               | Generates `src/types/database.ts` from the Supabase project (needs `.env`)                                                                               |
+| `npm run check`                                  | typecheck → lint → test → build                                                                                                                          |
+| `node scripts/lighthouse.mjs "<label>" [routes]` | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`                                                                                       |
+
+## Layout
+
+```
+assets/reference/   original images (unchanged)     assets/derived/   interim crops
+public/images/      generated AVIF/WebP             scripts/          asset, DB and Lighthouse tooling
+src/lib/            money (paise), supabase clients  src/data/         generated image metadata
+supabase/           config, migrations, SQL tests    tests/            unit + e2e
+docs/               asset manifest, business info, Lighthouse log
+```
+
+## Rules this codebase enforces
+
+- Money is stored and calculated as integer paise (`src/lib/money.ts`) and recalculated on the server.
+- The service-role key is only importable from `src/lib/supabase/server.ts`, and ESLint fails the build otherwise.
+- Every public table has RLS enabled, and a SQL test checks this.
+- Excluded reference images can never be published (optimiser guard + unit test).
+- No prices, reviews, claims or business facts are invented. See `docs/BUSINESS_INFO_REQUIRED.md`.
+
+## Migrations
+
+Files in `supabase/migrations/` use Supabase CLI timestamp names. PLAN.md's `0001_core.sql` is
+`20261012000001_core.sql`. To apply them to the cloud project once `.env` exists:
+
+```bash
+npx supabase link --project-ref <ref>
+npx supabase db push
+```
