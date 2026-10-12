@@ -5,6 +5,8 @@ import FormField from '@/components/forms/FormField.astro';
 import Icon from '@/components/ui/Icon.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import { getSettings } from '@/lib/content/settings';
+import WhatsAppButton from '@/components/whatsapp/WhatsAppButton.astro';
+import { formatPhone, normalisePhone } from '@/lib/whatsapp';
 
 const { settings } = await getSettings();
 const { business } = settings;
@@ -38,6 +40,7 @@ const RESULTS: Record<string, { ok: boolean; message: string }> = {
 };
 const result = RESULTS[Astro.url.searchParams.get('sent') ?? ''] ?? null;
 const hasDirectContact = Boolean(business.email || business.phone);
+const wa = normalisePhone(settings.whatsapp.phone) ? settings.whatsapp : null;
 ---
 
 <BaseLayout
@@ -144,6 +147,19 @@ const hasDirectContact = Boolean(business.email || business.phone);
       </form>
 
       <aside class="contact-aside" aria-label="Other ways to reach us">
+        {wa && (
+          <div class="contact-card contact-wa">
+            <h2>Chat on WhatsApp</h2>
+            <p>{formatPhone(wa.phone)}</p>
+            {wa.availability_text && <p class="contact-hours">{wa.availability_text}</p>}
+            <WhatsAppButton
+              phone={wa.phone}
+              message={wa.default_message}
+              context="contact"
+              variant="primary"
+            />
+          </div>
+        )}
         {hasDirectContact ? (
           <div class="contact-card">
             <h2>Reach us directly</h2>
@@ -212,6 +228,11 @@ const hasDirectContact = Boolean(business.email || business.phone);
     background: var(--cream);
     border-radius: var(--radius-ui);
     border-top: 2px solid var(--gold);
+  }
+  .contact-aside {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
   }
   .contact-card h2 {
     font-size: var(--text-h3);

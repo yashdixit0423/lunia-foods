@@ -52,7 +52,16 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ⏭️ Invoice PDF deferred until legal entity + GSTIN are known
 - ❌ Not tested: a real Razorpay test-mode payment, real webhook delivery, live payments (no keys)
 
-## Phase 4: WhatsApp ⬜
+## Phase 4: WhatsApp ✅ (demo number: preview mode)
+
+- ✅ `src/lib/whatsapp.ts`: phone normalisation (Indian mobiles; other countries only with +), link builder, whitelisted templates, 1,000-char guard. 20 unit tests incl. spaces, `&`, `#`, newlines, Hindi round-trip
+- ✅ Settings migration `0005`: templates + `demo` flag; placeholder number `+91 90000 00000` (owner's request)
+- ✅ Floating button (labelled, safe-area aware, hidden on /cart and /checkout, keeps the footer's last line clear); homepage banner (§3.7 #11); contact-page option
+- ✅ Product enquiry follows the selected pack size, no price or stock text; bag enquiry lists items + "not a confirmed order"; order enquiry has reference + status only
+- ✅ `whatsapp_click` → `dataLayer` with context
+- ✅ Demo mode: clicks show the exact message instead of chatting with a placeholder number. Going live = set the real number and `demo=false` (docs/WHATSAPP.md)
+- ✅ Fallback: no valid number → every WhatsApp element disappears; the contact form remains (E2E, isolated serial project)
+- ❌ Not tested: opening a real WhatsApp chat (no real number, by design)
 
 ## Phase 5: Admin ⬜
 

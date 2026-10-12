@@ -1,0 +1,36 @@
+---
+// Inline WhatsApp button. Renders nothing when no valid number is configured.
+import Icon from '@/components/ui/Icon.astro';
+import { buildWaLink } from '@/lib/whatsapp';
+
+interface Props {
+  phone: string;
+  message: string;
+  context: 'product' | 'cart' | 'order' | 'banner' | 'contact';
+  variant?: 'primary' | 'secondary' | 'on-dark' | 'outline-on-dark';
+  label?: string;
+  class?: string;
+}
+const {
+  phone,
+  message,
+  context,
+  variant = 'secondary',
+  label = 'Chat on WhatsApp',
+  class: className,
+} = Astro.props;
+const href = buildWaLink(phone, message);
+---
+
+{href && (
+  <a
+    href={href}
+    class:list={['btn', `btn-${variant}`, 'btn-lg', 'wa-btn', className]}
+    data-wa-context={context}
+    target="_blank"
+    rel="noopener"
+  >
+    <Icon name="whatsapp" size={20} />
+    {label}
+  </a>
+)}

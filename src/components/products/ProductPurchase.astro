@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { VariantDetail } from '@/lib/catalog/queries';
 import Price from './Price.astro';
+import { buildWaLink, renderTemplate } from '@/lib/whatsapp';
 
 interface Props {
   productName: string;
@@ -14,9 +15,29 @@ interface Props {
   /** Compact layout for the homepage featured panel. */
   tone?: 'default' | 'on-dark';
   idPrefix?: string;
+  /** WhatsApp enquiry (rendered only with a valid number). Message never states price or stock. */
+  whatsapp?: { phone: string; template: string; url: string } | undefined;
 }
-const { productName, variants, purchasable, tone = 'default', idPrefix = 'pp' } = Astro.props;
+const {
+  productName,
+  variants,
+  purchasable,
+  tone = 'default',
+  idPrefix = 'pp',
+  whatsapp,
+} = Astro.props;
 const initial = variants.find((v) => v.inStock) ?? variants[0];
+const waHref =
+  whatsapp && initial
+    ? buildWaLink(
+        whatsapp.phone,
+        renderTemplate(whatsapp.template, {
+          product: productName,
+          variant: initial.label,
+          url: whatsapp.url,
+        }),
+      )
+    : null;
 ---
 
 {variants.length === 0 ? (
@@ -100,6 +121,25 @@ const initial = variants.find((v) => v.inStock) ?? variants[0];
         Buy now
       </Button>
     </div>
+    {waHref && whatsapp && (
+      <a
+        href={waHref}
+        class:list={[
+          'btn',
+          tone === 'on-dark' ? 'btn-outline-on-dark' : 'btn-secondary',
+          'btn-md',
+          'pp-wa',
+        ]}
+        data-wa-context="product"
+        data-wa-phone={whatsapp.phone}
+        data-wa-template={whatsapp.template}
+        data-wa-url={whatsapp.url}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icon name="whatsapp" size={18} /> Enquire on WhatsApp
+      </a>
+    )}
     <p class="pp-status" role="status" aria-live="polite" data-status></p>
     {!purchasable && (
       <p class="pp-note">Unverified preview data — this item cannot be purchased.</p>
@@ -115,6 +155,7 @@ const initial = variants.find((v) => v.inStock) ?? variants[0];
 
 <script>
   import { getCart } from '@/lib/cart/store';
+  import { buildWaLink, renderTemplate } from '@/lib/whatsapp';
 
   class ProductPurchase extends HTMLElement {
     connectedCallback() {
@@ -138,9 +179,26 @@ const initial = variants.find((v) => v.inStock) ?? variants[0];
         const { min, max } = bounds();
         return Math.min(Math.max(Number.isFinite(n) ? Math.floor(n) : min, min), max);
       };
+      const wa = this.querySelector<HTMLAnchorElement>('a[data-wa-context="product"]');
+      const syncWhatsApp = () => {
+        const label =
+          selected()?.closest('label')?.querySelector('.pp-option-label')?.textContent?.trim() ??
+          '';
+        if (!wa) return;
+        const href = buildWaLink(
+          wa.dataset.waPhone,
+          renderTemplate(wa.dataset.waTemplate ?? '', {
+            product: this.dataset.name ?? '',
+            variant: label,
+            url: wa.dataset.waUrl ?? '',
+          }),
+        );
+        if (href) wa.href = href;
+      };
       const sync = () => {
         const r = selected();
         const inStock = r?.dataset.inStock === 'true';
+        syncWhatsApp();
         panels.forEach((p) => (p.hidden = p.dataset.variantPanel !== r?.value));
         const { min, max } = bounds();
         qty.min = String(min);
@@ -327,6 +385,9 @@ const initial = variants.find((v) => v.inStock) ?? variants[0];
   .pp-qty-input::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
+  }
+  .pp-wa {
+    justify-self: start;
   }
   .pp-status {
     font-size: 0.9375rem;

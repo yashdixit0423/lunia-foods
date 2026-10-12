@@ -11,8 +11,12 @@ import type { ProductDetail } from '@/lib/catalog/queries';
 
 interface Props {
   product: ProductDetail | null;
+  whatsapp?: { phone: string; template: string } | undefined;
 }
-const { product } = Astro.props;
+const { product, whatsapp } = Astro.props;
+const productUrl = product
+  ? new URL(`/product/${product.slug}`, Astro.site ?? Astro.url).toString()
+  : '';
 ---
 
 <section class="featured section-y" aria-labelledby="featured-title">
@@ -45,6 +49,7 @@ const { product } = Astro.props;
               purchasable={product.isPublished && !product.devSeed}
               tone="on-dark"
               idPrefix="featured"
+              whatsapp={whatsapp ? { ...whatsapp, url: productUrl } : undefined}
             />
             <a href={`/product/${product.slug}`} class="featured-link">
               View product details <Icon name="arrow" size={16} />

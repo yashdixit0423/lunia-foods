@@ -1,0 +1,235 @@
+---
+// Floating WhatsApp button + the click layer shared by every WhatsApp link on the page.
+// - every [data-wa-context] click is tracked as `whatsapp_click` with its context
+// - in demo mode (placeholder number) clicks open a preview of the exact message
+//   instead of a chat with a number that may belong to someone else
+import Icon from '@/components/ui/Icon.astro';
+import type { Settings } from '@/lib/content/settings';
+import { buildWaLink, formatPhone } from '@/lib/whatsapp';
+
+interface Props {
+  whatsapp: Settings['whatsapp'];
+}
+const { whatsapp } = Astro.props;
+const path = Astro.url.pathname;
+// Never over checkout / bag CTAs (PLAN §5 Phase 4); those pages have inline options instead.
+const HIDE_FLOATING = [/^\/checkout/, /^\/cart/, /^\/admin/];
+const floatingHref = buildWaLink(whatsapp.phone, whatsapp.default_message);
+const showFloating =
+  Boolean(floatingHref) && whatsapp.floating_enabled && !HIDE_FLOATING.some((re) => re.test(path));
+const demo = Boolean(floatingHref) && whatsapp.demo;
+---
+
+{showFloating && (
+  <a
+    href={floatingHref}
+    class="wa-float"
+    data-wa-context="floating"
+    target="_blank"
+    rel="noopener"
+    aria-label="Chat with Lunia Foods on WhatsApp"
+  >
+    <Icon name="whatsapp" size={28} />
+    <span class="wa-float-label" aria-hidden="true">
+      Chat with us
+    </span>
+  </a>
+)}
+
+{demo && (
+  <dialog class="wa-preview" aria-labelledby="wa-preview-title" data-wa-demo>
+    <div class="wa-preview-inner">
+      <p class="wa-preview-badge">Demo mode</p>
+      <h2 id="wa-preview-title" class="wa-preview-title">
+        WhatsApp preview
+      </h2>
+      <p class="wa-preview-note">
+        The WhatsApp number on this site is a placeholder, so we don't open a real chat. Once the
+        business number is connected, this button opens WhatsApp with the message below.
+      </p>
+      <dl class="wa-preview-meta">
+        <div>
+          <dt>To</dt>
+          <dd data-wa-to>{formatPhone(whatsapp.phone)}</dd>
+        </div>
+        <div>
+          <dt>Message</dt>
+          <dd>
+            <pre class="wa-preview-msg" data-wa-msg />
+          </dd>
+        </div>
+      </dl>
+      <div class="wa-preview-actions">
+        <button type="button" class="btn btn-primary btn-md" data-wa-close>
+          Close
+        </button>
+        <a
+          class="btn btn-secondary btn-md"
+          href={floatingHref}
+          data-wa-open
+          target="_blank"
+          rel="noopener"
+        >
+          Open WhatsApp anyway
+        </a>
+      </div>
+    </div>
+  </dialog>
+)}
+
+<script>
+  import { track } from '@/lib/analytics';
+
+  type Ctx = 'floating' | 'product' | 'cart' | 'order' | 'banner' | 'contact';
+  const dialog = document.querySelector<HTMLDialogElement>('[data-wa-demo]');
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-wa-context]');
+    if (!link) return;
+    track({ event: 'whatsapp_click', context: (link.dataset.waContext ?? 'floating') as Ctx });
+    if (!dialog) return;
+    event.preventDefault();
+    const url = new URL(link.href);
+    const msg = dialog.querySelector('[data-wa-msg]');
+    const open = dialog.querySelector<HTMLAnchorElement>('[data-wa-open]');
+    if (msg) msg.textContent = url.searchParams.get('text') ?? '(no message)';
+    if (open) open.href = link.href;
+    dialog.showModal();
+  });
+  dialog?.querySelector('[data-wa-close]')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .wa-float {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 56px;
+    min-width: 56px;
+    padding: 0 14px;
+    border-radius: 28px;
+    background: var(--green-700);
+    color: var(--ivory);
+    text-decoration: none;
+    box-shadow:
+      0 10px 24px -10px rgb(23 58 38 / 0.6),
+      0 2px 6px rgb(23 58 38 / 0.2);
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 200ms ease;
+  }
+  .wa-float-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (max-width: 639px) {
+    .wa-float-label {
+      display: none;
+    }
+    .wa-float {
+      padding: 0;
+      justify-content: center;
+    }
+  }
+  .wa-float:active {
+    transform: scale(0.95);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wa-float:hover {
+      background: var(--green-900);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wa-float {
+      transition:
+        transform 160ms var(--ease-out),
+        background-color 200ms ease,
+        opacity 400ms var(--ease-out);
+      @starting-style {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+    }
+  }
+  /* Keep the footer's last line clear of the floating button. */
+  :global(body:has(.wa-float) .footer-legal) {
+    padding-bottom: calc(1.5rem + 72px);
+  }
+
+  .wa-preview {
+    /* Tailwind's reset zeroes margins; restore the dialog's default centring. */
+    margin: auto;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    width: min(92vw, 460px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-ui);
+    background: var(--ivory);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+  }
+  .wa-preview::backdrop {
+    background: rgb(23 58 38 / 0.45);
+  }
+  .wa-preview-inner {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  .wa-preview-badge {
+    justify-self: start;
+    padding: 0.125rem 0.5rem;
+    background: #fff3cd;
+    color: #4d3600;
+    border: 1px dashed #b38600;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .wa-preview-title {
+    font-size: var(--text-h3);
+    color: var(--green-900);
+  }
+  .wa-preview-note {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .wa-preview-meta {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .wa-preview-meta dt {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .wa-preview-meta dd {
+    font-weight: 600;
+  }
+  .wa-preview-msg {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    background: #dcf8c6;
+    color: #1f2c1a;
+    border-radius: 8px 8px 2px 8px;
+    font: inherit;
+    font-weight: 400;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .wa-preview-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

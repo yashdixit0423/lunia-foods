@@ -6,7 +6,10 @@ import Button from '@/components/ui/Button.astro';
 import OrderDetails from '@/components/orders/OrderDetails.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import StatusCard from '@/components/orders/StatusCard.astro';
-import { orderHeadline, type OrderView } from '@/lib/orders';
+import { orderHeadline, orderStatusText, type OrderView } from '@/lib/orders';
+import WhatsAppButton from '@/components/whatsapp/WhatsAppButton.astro';
+import { getSettings } from '@/lib/content/settings';
+import { renderTemplate } from '@/lib/whatsapp';
 import { getAnonServerClient } from '@/lib/supabase/server-anon';
 
 const ref = (Astro.params.ref ?? '').toUpperCase();
@@ -19,9 +22,20 @@ const { data } =
 const order = (data ?? null) as OrderView | null;
 if (!order) Astro.response.status = 404;
 const headline = order ? orderHeadline(order) : null;
+const { settings } = await getSettings();
+const waMessage = order
+  ? renderTemplate(settings.whatsapp.order_template, {
+      ref: order.reference,
+      status: orderStatusText(order),
+    })
+  : '';
 ---
 
-<BaseLayout title={order ? `Order ${order.reference}` : 'Order not found'} noindex>
+<BaseLayout
+  settings={settings}
+  title={order ? `Order ${order.reference}` : 'Order not found'}
+  noindex
+>
   <meta slot="head" name="referrer" content="no-referrer" />
   <PageHeader eyebrow="Your order" title={order ? `Order ${order.reference}` : 'Order not found'} />
   <section class="container-x section-y oc">
@@ -35,6 +49,12 @@ const headline = order ? orderHeadline(order) : null;
           you used.
         </p>
         <div class="oc-actions">
+          <WhatsAppButton
+            phone={settings.whatsapp.phone}
+            message={waMessage}
+            context="order"
+            label="Questions? Chat on WhatsApp"
+          />
           <Button href="/shop" variant="secondary">
             Continue shopping
           </Button>

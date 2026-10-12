@@ -129,3 +129,25 @@ Notes on the baseline:
 | /cart     | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 107 KiB |
 | /checkout | mobile  | 100  | 100  | 100            | 66  | 1.6 s | 0   | Total size was 197 KiB |
 | /checkout | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 197 KiB |
+
+### Phase 4 (WhatsApp demo mode on) — 2026-10-12
+
+| Route                  | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ---------------------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                      | mobile  | 99   | 100  | 100            | 92  | 2.0 s | 0   | Total size was 355 KiB |
+| /                      | desktop | 100  | 100  | 100            | 92  | 0.5 s | 0   | Total size was 375 KiB |
+| /product/e2e-test-atta | mobile  | 98   | 100  | 100            | 92  | 2.4 s | 0   | Total size was 279 KiB |
+| /product/e2e-test-atta | desktop | 100  | 100  | 100            | 92  | 0.5 s | 0   | Total size was 274 KiB |
+| /contact               | mobile  | 100  | 100  | 100            | 92  | 1.6 s | 0   | Total size was 103 KiB |
+| /contact               | desktop | 100  | 100  | 100            | 92  | 0.4 s | 0   | Total size was 103 KiB |
+
+### Phase 4 final (WhatsApp demo mode) — 2026-10-12
+
+| Route                  | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ---------------------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                      | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 355 KiB |
+| /                      | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 375 KiB |
+| /product/e2e-test-atta | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 279 KiB |
+| /product/e2e-test-atta | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 274 KiB |
+| /contact               | mobile  | 100  | 100  | 100            | 100 | 1.5 s | 0   | Total size was 103 KiB |
+| /contact               | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 103 KiB |

@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
 import Footer from '@/components/layout/Footer.astro';
 import Header from '@/components/layout/Header.astro';
+import WhatsAppLayer from '@/components/whatsapp/WhatsAppLayer.astro';
 import { getSettings, type Settings } from '@/lib/content/settings';
 import { absoluteUrl, jsonLd, organizationJsonLd, pageTitle } from '@/lib/seo';
 
@@ -128,6 +129,7 @@ const announcement = settings.announcement;
       <slot />
     </main>
     <Footer business={settings.business} socials={settings.socials.items} />
+    <WhatsAppLayer whatsapp={settings.whatsapp} />
 
     <script>
       // One-time section reveals (§3.5). Content is visible without JS; `.js` gates the hidden state.

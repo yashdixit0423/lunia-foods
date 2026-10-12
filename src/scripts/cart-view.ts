@@ -4,6 +4,7 @@
 import { getCart, onCartChange, type CartLine } from '@/lib/cart/store';
 import type { Quote, QuoteLine } from '@/lib/checkout/quote';
 import { INDIAN_STATES } from '@/lib/india';
+import { buildWaLink, cartItemsText, renderTemplate } from '@/lib/whatsapp';
 
 const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -452,6 +453,36 @@ class CartView extends HTMLElement {
       text: 'Checkout',
     });
     const actions = el('div', { class: 'cv-actions' }, checkout);
+    // WhatsApp enquiry (bag page): items only, plus a clear "not an order" line from the template.
+    const waPhone = this.dataset.waPhone;
+    const waTemplate = this.dataset.waTemplate;
+    const validLines = q.lines.filter((l) => !l.issue && l.product_name);
+    if (this.mode === 'page' && waPhone && waTemplate && validLines.length) {
+      const href = buildWaLink(
+        waPhone,
+        renderTemplate(waTemplate, {
+          items: cartItemsText(
+            validLines.map((l) => ({
+              name: l.product_name ?? '',
+              label: l.variant_label ?? '',
+              qty: l.qty,
+            })),
+          ),
+        }),
+      );
+      if (href) {
+        actions.append(
+          el('a', {
+            href,
+            class: 'btn btn-secondary btn-lg',
+            'data-wa-context': 'cart',
+            target: '_blank',
+            rel: 'noopener',
+            text: 'Ask about these items on WhatsApp',
+          }),
+        );
+      }
+    }
     if (this.mode === 'drawer')
       actions.append(
         el('a', { href: '/cart', class: 'btn btn-secondary btn-lg', text: 'View bag' }),

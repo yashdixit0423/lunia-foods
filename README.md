@@ -3,7 +3,7 @@
 E-commerce site for **Lunia Foods**, launching with **Bhoramdev Chakki Fresh Atta**.
 The approved plan is in [`PLAN.md`](PLAN.md) and progress is tracked in [`CHECKLIST.md`](CHECKLIST.md).
 
-> **Status:** Phases 0–3 done (foundations, brand and homepage, catalogue, cart/checkout/orders). See CHECKLIST.md and [docs/PAYMENTS.md](docs/PAYMENTS.md).
+> **Status:** Phases 0–4 done (foundations, brand, catalogue, cart/checkout/orders, WhatsApp in demo mode). See CHECKLIST.md, [docs/PAYMENTS.md](docs/PAYMENTS.md) and [docs/WHATSAPP.md](docs/WHATSAPP.md).
 
 ## Stack
 

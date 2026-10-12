@@ -17,8 +17,16 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /\.serial\.spec\.ts$/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: /\.serial\.spec\.ts$/ },
+    // Tests that change shared settings run alone, after everything else.
+    {
+      name: 'serial-settings',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /\.serial\.spec\.ts$/,
+      dependencies: ['mobile', 'desktop'],
+      fullyParallel: false,
+    },
   ],
   webServer: {
     // --ignore-lock: Astro 7 otherwise defers to (or becomes) a background preview daemon.

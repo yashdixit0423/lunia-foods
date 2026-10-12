@@ -1,12 +1,17 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
+import { getSettings } from '@/lib/content/settings';
+import { normalisePhone } from '@/lib/whatsapp';
+
+const { settings } = await getSettings();
+const wa = normalisePhone(settings.whatsapp.phone) ? settings.whatsapp : null;
 ---
 
-<BaseLayout title="Your bag" noindex canonicalPath="/cart">
+<BaseLayout settings={settings} title="Your bag" noindex canonicalPath="/cart">
   <PageHeader eyebrow="Bag" title="Your bag" />
   <section class="container-x section-y cart-page">
-    <cart-view mode="page">
+    <cart-view mode="page" data-wa-phone={wa?.phone} data-wa-template={wa?.cart_template}>
       <p class="cart-loading">Loading your bag…</p>
       <noscript>
         <p>

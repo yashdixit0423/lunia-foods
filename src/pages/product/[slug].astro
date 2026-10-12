@@ -8,6 +8,7 @@ import ProductGallery from '@/components/products/ProductGallery.astro';
 import ProductPurchase from '@/components/products/ProductPurchase.astro';
 import ReviewList from '@/components/products/ReviewList.astro';
 import { getProduct, getRelatedProducts } from '@/lib/catalog/queries';
+import { getSettings } from '@/lib/content/settings';
 import { isCatalogPreview } from '@/lib/catalog/preview';
 import { absoluteUrl, breadcrumbJsonLd, productJsonLd } from '@/lib/seo';
 
@@ -15,7 +16,10 @@ const preview = isCatalogPreview(Astro.site, Astro.url);
 const product = await getProduct(Astro.params.slug ?? '', preview);
 if (!product) return Astro.rewrite('/404');
 
-const related = await getRelatedProducts(product, preview);
+const [related, { settings }] = await Promise.all([
+  getRelatedProducts(product, preview),
+  getSettings(),
+]);
 const url = absoluteUrl(`/product/${product.slug}`, Astro.site);
 const crumbs = [
   { label: 'Home', href: '/' },
@@ -55,6 +59,7 @@ const details = [
 ---
 
 <BaseLayout
+  settings={settings}
   title={product.seoTitle ?? product.name}
   description={
     product.seoDescription ??
@@ -94,6 +99,12 @@ const details = [
         productName={product.name}
         variants={product.variants}
         purchasable={purchasable}
+
+        whatsapp={{
+          phone: settings.whatsapp.phone,
+          template: settings.whatsapp.product_template,
+          url,
+        }}
       />
 
       <p class="pdp-shipping">

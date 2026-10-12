@@ -1,0 +1,64 @@
+---
+// §3.7 #11 — shown only when a WhatsApp number is configured.
+import Eyebrow from '@/components/ui/Eyebrow.astro';
+import WhatsAppButton from '@/components/whatsapp/WhatsAppButton.astro';
+import type { Settings } from '@/lib/content/settings';
+import { normalisePhone } from '@/lib/whatsapp';
+
+interface Props {
+  whatsapp: Settings['whatsapp'];
+}
+const { whatsapp } = Astro.props;
+const show = Boolean(normalisePhone(whatsapp.phone));
+---
+
+{show && (
+  <section class="wa-banner on-dark" aria-labelledby="wa-banner-title">
+    <div class="container-x wa-banner-inner">
+      <div class="wa-banner-copy">
+        <Eyebrow tone="on-dark">WhatsApp</Eyebrow>
+        <h2 id="wa-banner-title" class="wa-banner-title">
+          {whatsapp.banner_heading || 'Need a little help choosing?'}
+        </h2>
+        <p class="wa-banner-body">{whatsapp.banner_body || 'We’re here to help.'}</p>
+        {whatsapp.availability_text && <p class="wa-banner-hours">{whatsapp.availability_text}</p>}
+      </div>
+      <WhatsAppButton
+        phone={whatsapp.phone}
+        message={whatsapp.default_message}
+        context="banner"
+        variant="on-dark"
+        label="Chat with Us on WhatsApp"
+      />
+    </div>
+  </section>
+)}
+
+<style>
+  .wa-banner {
+    background: var(--green-900);
+    color: color-mix(in srgb, var(--ivory) 86%, transparent);
+    padding-block: clamp(48px, 2.5rem + 3vw, 96px);
+  }
+  .wa-banner-inner {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  .wa-banner-copy {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .wa-banner-title {
+    font-size: var(--text-h2);
+    color: var(--ivory);
+  }
+  .wa-banner-hours {
+    font-size: var(--text-small);
+  }
+  @media (min-width: 900px) {
+    .wa-banner-inner {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

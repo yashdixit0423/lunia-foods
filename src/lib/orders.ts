@@ -128,3 +128,17 @@ export function formatAddress(a: NonNullable<OrderView['shipping_address']>): st
     a.phone,
   ].filter((x): x is string => Boolean(x));
 }
+
+/** Short status for messages (WhatsApp order enquiry): never claims "paid" unless it is. */
+export function orderStatusText(
+  o: Pick<OrderView, 'status' | 'payment_status' | 'payment_method' | 'fulfilment_status'>,
+): string {
+  if (o.status === 'expired') return 'expired';
+  if (o.status === 'cancelled' || o.payment_status === 'failed') return 'cancelled';
+  if (o.fulfilment_status !== 'unfulfilled')
+    return fulfilmentLabel(o.fulfilment_status).toLowerCase();
+  if (o.payment_method === 'cod') return 'placed (cash on delivery)';
+  if (o.payment_status === 'paid') return 'paid';
+  if (o.payment_status === 'authorized') return 'payment confirming';
+  return 'awaiting payment';
+}

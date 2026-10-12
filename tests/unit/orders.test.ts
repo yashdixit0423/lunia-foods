@@ -31,3 +31,33 @@ describe('orderHeadline — never shows "paid" unless the webhook confirmed it',
     );
   });
 });
+
+import { orderStatusText } from '@/lib/orders';
+describe('orderStatusText (WhatsApp order enquiry)', () => {
+  it('only says "paid" when payment_status is paid', () => {
+    const o = {
+      status: 'pending_payment',
+      payment_status: 'authorized',
+      payment_method: 'razorpay',
+      fulfilment_status: 'unfulfilled',
+    } as const;
+    expect(orderStatusText(o)).toBe('payment confirming');
+    expect(orderStatusText({ ...o, payment_status: 'paid', status: 'confirmed' })).toBe('paid');
+    expect(
+      orderStatusText({
+        ...o,
+        payment_status: 'paid',
+        status: 'confirmed',
+        fulfilment_status: 'shipped',
+      }),
+    ).toBe('shipped');
+    expect(
+      orderStatusText({
+        ...o,
+        payment_method: 'cod',
+        status: 'confirmed',
+        payment_status: 'unpaid',
+      }),
+    ).toBe('placed (cash on delivery)');
+  });
+});
