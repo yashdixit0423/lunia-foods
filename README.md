@@ -77,6 +77,8 @@ does not match `site`.
 | `npm run check`                                                                                      | typecheck → lint → test → build                                                                                                                          |
 | `node scripts/grant-admin.mjs <email> [--role admin\|staff] [--revoke] [--create --password-file f]` | Gives (or removes) admin/staff access; never prints passwords                                                                                            |
 | `npm run check:functions` / `test:functions`                                                         | Deno type-check / integration tests for the Edge Functions (local Supabase; Razorpay API replaced by a test double)                                      |
+| `npm run scan:secrets`                                                                               | After a build: fails if any server secret (or a live-key pattern) is in `dist/client`                                                                    |
+| `npm run budget:js -- <baseUrl> [paths]`                                                             | JS budget check (< 40 KB gz per page) against a running build                                                                                            |
 | `node scripts/lighthouse.mjs "<label>" [routes]`                                                     | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`, measured through `scripts/gzip-proxy.mjs` (production-like compression)              |
 
 ## Layout
@@ -89,6 +91,20 @@ supabase/           config, migrations, SQL tests    tests/            unit + e2
 docs/               asset manifest, business info, Lighthouse log, admin/payments/WhatsApp guides
 src/admin/          admin SPA (mounted at /admin)
 ```
+
+## Launch features (Phase 6)
+
+- **SEO:** per-page titles, descriptions, canonicals and OG images; `/sitemap.xml` (published + verified only);
+  `/robots.txt`; JSON-LD for Organization, WebSite, Product, BreadcrumbList and Recipe. There's no
+  `aggregateRating` until genuine approved reviews exist.
+- **Indexing is opt-in:** set `SITE_INDEXABLE=true` on production only. Every other deploy sends `noindex`.
+- **Analytics:** GA4 and Meta Pixel load only when IDs are set **and** the visitor clicks "Allow analytics".
+  Events: `product_view`, `add_to_cart`, `remove_from_cart`, `begin_checkout`, `purchase` (only once paid,
+  once per order), `search`, `whatsapp_click`, `newsletter_signup` (`src/lib/analytics.ts`).
+- **Security:** a CSP with per-page script hashes (no `unsafe-inline`/`unsafe-eval` for scripts), HSTS,
+  nosniff, frame denial, Permissions-Policy; rate limits on enquiries, newsletter, order creation and order
+  lookup (SQL-tested).
+- Deploying: **docs/DEPLOYMENT.md**.
 
 ## Rules this codebase enforces
 

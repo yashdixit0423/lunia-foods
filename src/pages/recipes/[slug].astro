@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import { mediaUrl, recipeIngredients, recipeSteps } from '@/lib/content/recipes';
 import { getAnonServerClient } from '@/lib/supabase/server-anon';
+import { absoluteUrl, recipeJsonLd } from '@/lib/seo';
 
 const supabase = getAnonServerClient();
 const { data: recipe } = supabase
@@ -24,9 +25,26 @@ const facts = [
   recipe.cook_minutes != null && `Cook ${recipe.cook_minutes} min`,
   recipe.servings != null && `Serves ${recipe.servings}`,
 ].filter(Boolean);
+const ld = recipeJsonLd({
+  url: absoluteUrl(`/recipes/${recipe.slug}`, Astro.site),
+  name: recipe.title,
+  description: recipe.summary,
+  image: image ? absoluteUrl(image, Astro.site) : null,
+  prepMinutes: recipe.prep_minutes,
+  cookMinutes: recipe.cook_minutes,
+  servings: recipe.servings,
+  ingredients: ingredients.map((i) => [i.quantity, i.item].filter(Boolean).join(' ')),
+  steps,
+  datePublished: recipe.published_at,
+});
 ---
 
-<BaseLayout title={recipe.title} description={recipe.summary ?? recipe.title}>
+<BaseLayout
+  title={recipe.title}
+  description={recipe.summary ?? recipe.title}
+  ogImage={image ?? '/og-default.jpg'}
+  jsonLdExtra={[ld]}
+>
   <PageHeader eyebrow="Recipe" title={recipe.title} intro={recipe.summary ?? undefined}>
     {facts.length > 0 && <p class="recipe-facts">{facts.join(' · ')}</p>}
   </PageHeader>

@@ -75,4 +75,15 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ⚠️ Admin first load ≈ 150 KB JS gz (React Router + Query + Supabase); storefront pages unchanged (0–2 KB entry JS)
 - ❌ Not tested: real Razorpay refunds (refunds are recorded only); image upload to cloud storage (tested locally only, no cloud project); Lighthouse on admin (not a target)
 
-## Phase 6: Launch readiness ⬜
+## Phase 6: Launch readiness ✅ (code complete; not deployed)
+
+- ✅ SEO: canonicals + OG images (product pack shot, recipe image), `/sitemap.xml` (published + verified only, private paths excluded), `/robots.txt`, JSON-LD Organization / WebSite (SearchAction) / Product / BreadcrumbList / Recipe; no `aggregateRating` without approved reviews. Indexing opt-in via `SITE_INDEXABLE=true`; everything else sends `X-Robots-Tag: noindex`
+- ✅ Analytics: GA4 + Meta Pixel behind a decline-by-default consent banner (only rendered when IDs are set; "Cookie preferences" in the footer). Events: product_view, add_to_cart, remove_from_cart, begin_checkout, purchase (only when paid, once per order), search, whatsapp_click, newsletter_signup. Search Console verification meta
+- ✅ Accessibility: axe on 11 public routes × 2 viewports (+ earlier phases' routes, admin); keyboard journeys automated (variant arrows, add to bag, cart drawer focus trap + return, checkout error focus). Fixed: drawer returned focus to the bag icon instead of the opener; "Place order" was disabled (unfocusable, unexplained) until details were complete; error banner stole focus from the first invalid field
+- ❌ Manual VoiceOver pass: not done (needs a person with a screen reader)
+- ✅ Performance: Lighthouse mobile 98–99 / desktop 100 on home, shop, product, category, story; LCP ≤ 2.3 s mobile, CLS 0; JS 6–8 KB gz (budget 40 KB) incl. consent banner. `npm run budget:js`
+- ✅ Security: CSP with per-page script hashes (no unsafe-inline/eval for scripts; Zod made jitless), HSTS, nosniff, frame-ancestors none, Referrer- and Permissions-Policy, COOP; rate limits on enquiry / newsletter / create-order / order lookup — all four now SQL-tested (169 assertions); `npm run scan:secrets` on the client bundle (verified it catches a planted key)
+- ✅ Motion audit: hover zoom 400 → 240 ms and off under reduced motion; consent banner slide-in (240 ms drawer curve, instant under reduced motion); everything else already within rules
+- ✅ No console errors or CSP violations on public pages (E2E); link crawler finds no broken internal links
+- ✅ Docs: docs/DEPLOYMENT.md (new), README, `.env.example`, BUSINESS_INFO statuses, LIGHTHOUSE before/after
+- ❌ Not done (needs accounts/keys): production deployment, cloud Supabase, Razorpay test/live payment + real webhook delivery, real GA4/Pixel data, SMTP email delivery

@@ -15,6 +15,17 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
+    // The E2E build has test analytics IDs (below), so the consent banner is live. Every
+    // context starts with "declined" so it never covers controls; phase6 tests clear it.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: 'lf-consent-v1', value: 'denied' }],
+        },
+      ],
+    },
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /\.serial\.spec\.ts$/ },
@@ -33,7 +44,13 @@ export default defineConfig({
     command: `npm run build && npm run preview -- --port ${PORT} --ignore-lock`,
     port: PORT,
     // Astro's CSRF origin check compares against `site`, so build for this origin.
-    env: { PUBLIC_SITE_URL: `http://localhost:${PORT}`, CATALOG_PREVIEW: 'off' },
+    env: {
+      PUBLIC_SITE_URL: `http://localhost:${PORT}`,
+      CATALOG_PREVIEW: 'off',
+      // Fake IDs: requests to Google/Meta are intercepted in tests and never reach them.
+      PUBLIC_GA4_ID: 'G-E2ETEST000',
+      PUBLIC_META_PIXEL_ID: '100000000000001',
+    },
     reuseExistingServer: false,
     timeout: 120_000,
   },

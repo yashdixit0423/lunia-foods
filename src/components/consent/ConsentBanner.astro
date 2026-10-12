@@ -1,0 +1,119 @@
+---
+// Analytics consent (PLAN §Phase 6.2). Rendered only when a GA4 or Meta Pixel ID is
+// configured. Decline-by-default: nothing loads until "Allow analytics". Both choices
+// have equal weight; the footer's "Cookie preferences" button reopens it.
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  ga4?: string | undefined;
+  pixel?: string | undefined;
+}
+const { ga4, pixel } = Astro.props;
+const vendors = [ga4 && 'Google Analytics', pixel && 'Meta Pixel'].filter(Boolean).join(' and ');
+---
+
+<consent-banner data-ga4={ga4} data-pixel={pixel}>
+  <section class="cb" aria-labelledby="cb-title" hidden>
+    <div class="cb-inner">
+      <div class="cb-copy">
+        <h2 id="cb-title" class="cb-title">
+          Allow analytics cookies?
+        </h2>
+        <p>
+          We'd like to use {vendors} to understand how people use this site. They stay off unless
+          you allow them. The bag and checkout work either way.{' '}
+          <a href="/policies/privacy">Privacy policy</a>
+        </p>
+      </div>
+      <div class="cb-actions">
+        <Button variant="secondary" type="button" data-consent="denied">
+          Decline
+        </Button>
+        <Button variant="primary" type="button" data-consent="granted">
+          Allow analytics
+        </Button>
+      </div>
+    </div>
+  </section>
+</consent-banner>
+
+<script>
+  import { readConsent, writeConsent, type Consent } from '@/lib/analytics';
+  import { startAnalytics } from '@/scripts/analytics-loader';
+
+  class ConsentBanner extends HTMLElement {
+    connectedCallback() {
+      const panel = this.querySelector<HTMLElement>('.cb');
+      if (!panel) return;
+      startAnalytics({ ga4: this.dataset.ga4, pixel: this.dataset.pixel });
+      const show = (focus: boolean) => {
+        panel.hidden = false;
+        if (focus) panel.querySelector<HTMLButtonElement>('[data-consent="denied"]')?.focus();
+      };
+      if (readConsent() === null) show(false);
+      this.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+        b.addEventListener('click', () => {
+          writeConsent(b.dataset.consent as Consent);
+          panel.hidden = true;
+        }),
+      );
+      document.addEventListener('click', (e) => {
+        if ((e.target as Element | null)?.closest('[data-consent-open]')) show(true);
+      });
+    }
+  }
+  customElements.define('consent-banner', ConsentBanner);
+</script>
+
+<style>
+  .cb {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40; /* above the WhatsApp button (30) */
+    padding: 1rem max(var(--gutter), env(safe-area-inset-left))
+      max(1rem, env(safe-area-inset-bottom));
+    background: var(--ivory);
+    border-top: 1px solid var(--line);
+    box-shadow: var(--shadow-overlay);
+  }
+  /* Enters once, from where it sits (drawer curve); instant under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cb {
+      transition: transform 240ms var(--ease-drawer);
+      @starting-style {
+        transform: translateY(100%);
+      }
+    }
+  }
+  .cb-inner {
+    max-width: 72rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 0.75rem 2rem;
+    align-items: center;
+  }
+  .cb-title {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .cb-copy p {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .cb-copy a {
+    color: var(--green-700);
+    text-decoration: underline;
+  }
+  .cb-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  @media (min-width: 768px) {
+    .cb-inner {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

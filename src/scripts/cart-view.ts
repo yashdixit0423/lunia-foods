@@ -1,6 +1,7 @@
 // <cart-view mode="drawer|page">: renders the bag from a SERVER quote (/api/quote).
 // The browser only knows variant ids + quantities; every price, discount, shipping
 // fee and tax figure shown here comes from quote_cart() in the database.
+import { lineItems, rupees, track } from '@/lib/analytics';
 import { getCart, onCartChange, type CartLine } from '@/lib/cart/store';
 import type { Quote, QuoteLine } from '@/lib/checkout/quote';
 import { INDIAN_STATES } from '@/lib/india';
@@ -232,7 +233,17 @@ class CartView extends HTMLElement {
       text: 'Remove',
     });
     remove.setAttribute('aria-label', `Remove ${name}`);
-    remove.addEventListener('click', () => getCart().remove(id));
+    remove.addEventListener('click', () => {
+      getCart().remove(id);
+      const items = lineItems([line]);
+      if (items.length)
+        track({
+          event: 'remove_from_cart',
+          currency: 'INR',
+          value: rupees((line.unit_price_paise ?? 0) * line.qty),
+          items,
+        });
+    });
 
     const price =
       line.unit_price_paise != null

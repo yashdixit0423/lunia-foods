@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation/zod';
 import { getAnonServerClient } from '@/lib/supabase/server-anon';
 
 const link = z.object({ label: z.string(), href: z.string() });

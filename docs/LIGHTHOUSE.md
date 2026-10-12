@@ -151,3 +151,35 @@ Notes on the baseline:
 | /product/e2e-test-atta | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 274 KiB |
 | /contact               | mobile  | 100  | 100  | 100            | 100 | 1.5 s | 0   | Total size was 103 KiB |
 | /contact               | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 103 KiB |
+
+### Phase 6 (CSP + security headers + SEO; no analytics IDs) — 2026-10-12
+
+| Route                    | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ------------------------ | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                        | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 262 KiB |
+| /                        | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 282 KiB |
+| /shop                    | mobile  | 99   | 100  | 100            | 100 | 2.1 s | 0   | Total size was 190 KiB |
+| /shop                    | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 159 KiB |
+| /product/e2e-test-atta   | mobile  | 99   | 100  | 100            | 100 | 2.2 s | 0   | Total size was 252 KiB |
+| /product/e2e-test-atta   | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 278 KiB |
+| /category/e2e-test-flour | mobile  | 99   | 100  | 100            | 100 | 2.1 s | 0   | Total size was 189 KiB |
+| /category/e2e-test-flour | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 158 KiB |
+| /our-story               | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 225 KiB |
+| /our-story               | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 225 KiB |
+
+### Phase 6 with analytics IDs set (consent banner shown, nothing loaded) — 2026-10-12
+
+| Route                  | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ---------------------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                      | mobile  | 97   | 100  | 100            | 100 | 2.4 s | 0   | Total size was 264 KiB |
+| /                      | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 283 KiB |
+| /product/e2e-test-atta | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 254 KiB |
+| /product/e2e-test-atta | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 279 KiB |
+
+**Phase 6 notes.** Measured with `SITE_INDEXABLE=true` (production behaviour). Without it, every response sends
+`X-Robots-Tag: noindex`, which Lighthouse correctly scores as an SEO failure. Before (Phase 4 final) → after
+(Phase 6) on mobile: `/` 98 → 98, LCP 2.3 s → 2.3 s; product 98 → 99, LCP 2.3 s → 2.2 s; CLS 0 throughout. The
+CSP, security headers, consent banner and analytics events cost nothing measurable. `/shop`, the category
+page and `/our-story` were measured for the first time in Phase 6 (98–99 mobile, 100 desktop).
+JS budget (`npm run budget:js`): home 6.2 KB, product 7.4 KB, shop 5.9 KB gz without analytics IDs; +0.9 KB
+with IDs set (consent banner + loader; vendor scripts load only after consent). Budget < 40 KB.

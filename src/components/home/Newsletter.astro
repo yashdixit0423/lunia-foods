@@ -26,6 +26,7 @@ const { newsletter, result = null } = Astro.props;
         method="post"
         action="/api/newsletter"
         data-enhance
+        data-success-event="newsletter_signup"
         novalidate={false}
       >
         <div class="newsletter-row">

@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lineItems, rupees, track } from '@/lib/analytics';
 import { useForm, useWatch, type FieldPath } from 'react-hook-form';
-import { z } from 'zod';
+import { z } from '@/lib/validation/zod';
 import { CART_KEY, getCart, onCartChange, parseCart, type CartLine } from '@/lib/cart/store';
 import type { Quote } from '@/lib/checkout/quote';
 import { normaliseIndianMobile } from '@/lib/validation/forms';
@@ -173,6 +174,7 @@ export default function CheckoutApp({
   const hydrated = cartLines !== null;
   const lines = useMemo(() => cartLines ?? [], [cartLines]);
   const [fetchedQuote, setQuote] = useState<Quote | null>(null);
+  const began = useRef(false); // begin_checkout fires once per visit, on the first priced quote
   const quote = lines.length ? fetchedQuote : null;
   const [quoteError, setQuoteError] = useState(false);
   const [coupon, setCoupon] = useState('');
@@ -237,6 +239,15 @@ export default function CheckoutApp({
         if (!data.ok || !data.quote) throw new Error('quote');
         setQuote(data.quote);
         setQuoteError(false);
+        if (!began.current && data.quote.lines.length) {
+          began.current = true;
+          track({
+            event: 'begin_checkout',
+            currency: 'INR',
+            value: rupees(data.quote.subtotal_paise),
+            items: lineItems(data.quote.lines),
+          });
+        }
       } catch (err) {
         if ((err as Error).name !== 'AbortError') setQuoteError(true);
       }
@@ -270,9 +281,9 @@ export default function CheckoutApp({
   );
   const idempotencyKey = `ck_${salt}_${fingerprint(signature)}`;
 
-  const showBanner = (tone: 'error' | 'info', text: string) => {
+  const showBanner = (tone: 'error' | 'info', text: string, moveFocus = true) => {
     setBanner({ tone, text });
-    window.setTimeout(() => document.getElementById('ck-banner')?.focus(), 0);
+    if (moveFocus) window.setTimeout(() => document.getElementById('ck-banner')?.focus(), 0);
   };
 
   const finish = (ref: string, token: string) => {
@@ -423,7 +434,8 @@ export default function CheckoutApp({
     checkout.open();
   };
 
-  const onInvalid = () => showBanner('error', 'Please correct the highlighted fields.');
+  // React Hook Form focuses the first invalid field; the banner (role=alert) only announces.
+  const onInvalid = () => showBanner('error', 'Please correct the highlighted fields.', false);
 
   const applyCoupon = () => setCoupon(couponInput.trim().toUpperCase());
 
@@ -912,7 +924,9 @@ export default function CheckoutApp({
         <button
           type="submit"
           className="btn btn-primary btn-lg ck-submit"
-          disabled={submitting || noPaymentMethod || !quote?.can_checkout}
+          // Not disabled while details are missing: pressing it explains what's wrong (a dead
+          // button can't be focused and says nothing to keyboard or screen-reader users).
+          disabled={submitting || noPaymentMethod}
         >
           {submitting ? 'Placing order…' : paymentMethod === 'cod' ? 'Place order' : 'Pay securely'}
         </button>

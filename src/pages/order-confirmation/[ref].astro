@@ -11,6 +11,8 @@ import WhatsAppButton from '@/components/whatsapp/WhatsAppButton.astro';
 import { getSettings } from '@/lib/content/settings';
 import { renderTemplate } from '@/lib/whatsapp';
 import { getAnonServerClient } from '@/lib/supabase/server-anon';
+import { lineItems, rupees, type AnalyticsEvent } from '@/lib/analytics';
+import { jsonLd } from '@/lib/seo';
 
 const ref = (Astro.params.ref ?? '').toUpperCase();
 const token = Astro.url.searchParams.get('t') ?? '';
@@ -29,6 +31,20 @@ const waMessage = order
       status: orderStatusText(order),
     })
   : '';
+// `purchase` only once the server says the order is paid (never on "pending"), deduped by reference.
+const purchase: AnalyticsEvent | null =
+  order?.payment_status === 'paid'
+    ? {
+        event: 'purchase',
+        transaction_id: order.reference,
+        currency: 'INR',
+        value: rupees(order.subtotal_paise - order.discount_paise),
+        shipping: rupees(order.shipping_paise),
+        tax: rupees(order.tax_paise),
+        ...(order.coupon_code ? { coupon: order.coupon_code } : {}),
+        items: lineItems(order.items),
+      }
+    : null;
 ---
 
 <BaseLayout
@@ -42,6 +58,9 @@ const waMessage = order
     {order && headline ? (
       <>
         <StatusCard headline={headline} />
+        {purchase && (
+          <script type="application/json" id="lf-purchase" set:html={jsonLd(purchase)} />
+        )}
         <OrderDetails order={order} />
         <p class="oc-note">
           Keep this page's link to check your order later, or use{' '}
@@ -71,6 +90,14 @@ const waMessage = order
       </div>
     )}
   </section>
+  <script>
+    import { markPurchaseSent, track, type AnalyticsEvent } from '@/lib/analytics';
+    const el = document.getElementById('lf-purchase');
+    if (el?.textContent) {
+      const e = JSON.parse(el.textContent) as AnalyticsEvent;
+      if (e.event === 'purchase' && markPurchaseSent(e.transaction_id)) track(e);
+    }
+  </script>
 </BaseLayout>
 
 <script>

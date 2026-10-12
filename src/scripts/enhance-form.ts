@@ -1,3 +1,5 @@
+import { track } from '@/lib/analytics';
+
 // Progressive enhancement for forms marked [data-enhance]: submit with fetch,
 // show the server's message inline, mark invalid fields. Without JS the form
 // posts normally and the endpoint redirects back with a status.
@@ -68,7 +70,11 @@ export function enhanceForms(root: ParentNode = document): void {
         }
       }
       if (firstInvalid) firstInvalid.focus();
-      else if (result.ok) form.reset();
+      else if (result.ok) {
+        form.reset();
+        if (form.dataset.successEvent === 'newsletter_signup')
+          track({ event: 'newsletter_signup' });
+      }
     });
   });
 }

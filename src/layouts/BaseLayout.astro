@@ -1,9 +1,13 @@
 ---
+import { PREPAINT_SCRIPT } from '@/lib/site/prepaint.mjs';
 import '@/styles/global.css';
 import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
 import Footer from '@/components/layout/Footer.astro';
 import Header from '@/components/layout/Header.astro';
 import WhatsAppLayer from '@/components/whatsapp/WhatsAppLayer.astro';
+import ConsentBanner from '@/components/consent/ConsentBanner.astro';
+import { PUBLIC_GA4_ID, PUBLIC_GSC_VERIFICATION, PUBLIC_META_PIXEL_ID } from 'astro:env/client';
+import { GA4_ID, PIXEL_ID } from '@/lib/analytics';
 import { getSettings, type Settings } from '@/lib/content/settings';
 import { absoluteUrl, jsonLd, organizationJsonLd, pageTitle } from '@/lib/seo';
 
@@ -40,10 +44,17 @@ const org = organizationJsonLd(
   settings.socials.items.map((s) => s.href),
 );
 const announcement = settings.announcement;
+const ga4 = PUBLIC_GA4_ID && GA4_ID.test(PUBLIC_GA4_ID) ? PUBLIC_GA4_ID : undefined;
+const pixel =
+  PUBLIC_META_PIXEL_ID && PIXEL_ID.test(PUBLIC_META_PIXEL_ID) ? PUBLIC_META_PIXEL_ID : undefined;
+const analyticsConfigured = Boolean(ga4 || pixel);
 ---
 
 <!doctype html>
-<html lang="en-IN">
+<html
+  lang="en-IN"
+  data-announcement={announcement.enabled && announcement.text ? announcement.text : undefined}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -52,6 +63,9 @@ const announcement = settings.announcement;
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#F8F3E8" />
+    {PUBLIC_GSC_VERIFICATION && (
+      <meta name="google-site-verification" content={PUBLIC_GSC_VERIFICATION} />
+    )}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lunia Foods" />
@@ -94,23 +108,7 @@ const announcement = settings.announcement;
       />
     )}
 
-    <script
-      is:inline
-      define:vars={{ announcementText: announcement.enabled ? announcement.text : '' }}
-    >
-      // Before first paint: enable reveal styles and restore a dismissed announcement (no flash, no CLS).
-      document.documentElement.classList.add('js');
-      try {
-        if (
-          announcementText &&
-          localStorage.getItem('lf-announcement-dismissed') === announcementText
-        ) {
-          document.documentElement.dataset.announcementHidden = '';
-        }
-      } catch {
-        /* storage blocked: show the announcement */
-      }
-    </script>
+    <script is:inline set:html={PREPAINT_SCRIPT} />
     <script type="application/ld+json" set:html={jsonLd(org)} />
     {jsonLdExtra.map((data) => (
       <script type="application/ld+json" set:html={jsonLd(data)} />
@@ -128,8 +126,13 @@ const announcement = settings.announcement;
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer business={settings.business} socials={settings.socials.items} />
+    <Footer
+      business={settings.business}
+      socials={settings.socials.items}
+      consentControls={analyticsConfigured}
+    />
     <WhatsAppLayer whatsapp={settings.whatsapp} />
+    {analyticsConfigured && <ConsentBanner ga4={ga4} pixel={pixel} />}
 
     <script>
       // One-time section reveals (§3.5). Content is visible without JS; `.js` gates the hidden state.

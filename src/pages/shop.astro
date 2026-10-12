@@ -187,6 +187,12 @@ const canonicalPath = currentCategory && !query.q ? `/category/${currentCategory
       )}
     </div>
   </section>
+  {query.q && <span hidden data-search-term={query.q} />}
+  <script>
+    import { track } from '@/lib/analytics';
+    const term = document.querySelector<HTMLElement>('[data-search-term]')?.dataset.searchTerm;
+    if (term) track({ event: 'search', search_term: term });
+  </script>
 </BaseLayout>
 
 <script>

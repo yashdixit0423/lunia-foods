@@ -93,12 +93,17 @@ const multiPrice = item.minPricePaise !== item.maxPricePaise;
     width: 82%;
     height: 82%;
     object-fit: contain;
-    transition: transform 400ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) {
+  /* Hover zoom: frequent → quick (240ms), pointer-only, and off under reduced motion. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card-well img {
+      transition: transform 240ms var(--ease-out);
+    }
     .card-link:hover .card-well img {
       transform: scale(1.03);
     }
+  }
+  @media (hover: hover) and (pointer: fine) {
     .card-link:hover .card-title {
       text-decoration: underline;
       text-underline-offset: 4px;

@@ -67,6 +67,7 @@ const details = [
     `${product.name} — a ${product.parentBrand} product.`
   }
   noindex={!product.isPublished}
+  ogImage={first?.src ?? '/og-default.jpg'}
   jsonLdExtra={jsonLdExtra}
   preloadImage={
     first?.avifSrcset
@@ -99,6 +100,7 @@ const details = [
         productName={product.name}
         variants={product.variants}
         purchasable={purchasable}
+        trackView
 
         whatsapp={{
           phone: settings.whatsapp.phone,

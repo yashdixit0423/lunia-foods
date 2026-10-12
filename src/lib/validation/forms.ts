@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/validation/zod';
 
 /** Indian mobile: 10 digits starting 6–9, optional +91 / 91 / 0 prefix and spaces/dashes. */
 export function normaliseIndianMobile(input: string): string | null {

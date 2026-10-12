@@ -17,6 +17,8 @@ interface Props {
   idPrefix?: string;
   /** WhatsApp enquiry (rendered only with a valid number). Message never states price or stock. */
   whatsapp?: { phone: string; template: string; url: string } | undefined;
+  /** Send `product_view` on load (product page only, not the homepage feature). */
+  trackView?: boolean;
 }
 const {
   productName,
@@ -25,6 +27,7 @@ const {
   tone = 'default',
   idPrefix = 'pp',
   whatsapp,
+  trackView = false,
 } = Astro.props;
 const initial = variants.find((v) => v.inStock) ?? variants[0];
 const waHref =
@@ -47,6 +50,7 @@ const waHref =
     class:list={['pp', tone === 'on-dark' && 'pp-on-dark']}
     data-purchasable={String(purchasable)}
     data-name={productName}
+    data-track-view={trackView && purchasable ? 'true' : undefined}
   >
     <fieldset class="pp-variants">
       <legend class="pp-legend">Pack size</legend>
@@ -59,6 +63,9 @@ const waHref =
               value={v.id}
               checked={v.id === initial?.id}
               data-in-stock={String(v.inStock)}
+              data-sku={v.sku}
+              data-label={v.label}
+              data-price={v.pricePaise}
               data-min={v.minQty}
               data-max={Math.max(v.minQty, Math.min(v.maxQty, v.maxOrderable))}
             />
@@ -154,6 +161,7 @@ const waHref =
 )}
 
 <script>
+  import { rupees, track, type AnalyticsItem } from '@/lib/analytics';
   import { getCart } from '@/lib/cart/store';
   import { buildWaLink, renderTemplate } from '@/lib/whatsapp';
 
@@ -228,12 +236,32 @@ const waHref =
         sync();
       });
 
+      const item = (r: HTMLInputElement, quantity: number): AnalyticsItem => ({
+        item_id: r.dataset.sku ?? r.value,
+        item_name: this.dataset.name ?? '',
+        item_variant: r.dataset.label ?? '',
+        price: rupees(Number(r.dataset.price ?? 0)),
+        quantity,
+      });
       const addToCart = () => {
         const r = selected();
         if (!r || add.disabled) return false;
-        getCart().add(r.value, clamp(Number(qty.value)), bounds().max);
+        const n = clamp(Number(qty.value));
+        getCart().add(r.value, n, bounds().max);
+        const it = item(r, n);
+        track({
+          event: 'add_to_cart',
+          currency: 'INR',
+          value: rupees(Number(r.dataset.price ?? 0) * n), // from paise: no float drift
+          items: [it],
+        });
         return true;
       };
+      const first = selected();
+      if (this.dataset.trackView === 'true' && first) {
+        const it = item(first, 1);
+        track({ event: 'product_view', currency: 'INR', value: it.price ?? 0, items: [it] });
+      }
       add.addEventListener('click', () => {
         if (!addToCart() || !status) return;
         const label =

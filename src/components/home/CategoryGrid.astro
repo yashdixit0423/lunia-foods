@@ -108,12 +108,17 @@ const count = (n: number) =>
     width: 100%;
     height: 100%;
     object-fit: contain;
-    transition: transform 400ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) {
+  /* Hover zoom: frequent → quick (240ms), pointer-only, and off under reduced motion. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cat-media img {
+      transition: transform 240ms var(--ease-out);
+    }
     .cat-link:hover .cat-media img {
       transform: scale(1.03);
     }
+  }
+  @media (hover: hover) and (pointer: fine) {
     .cat-link:hover .cat-name {
       text-decoration: underline;
       text-underline-offset: 4px;

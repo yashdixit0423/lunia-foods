@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { websiteJsonLd } from '@/lib/seo';
 import CategoryGrid from '@/components/home/CategoryGrid.astro';
 import FeaturedProduct from '@/components/home/FeaturedProduct.astro';
 import Hero from '@/components/home/Hero.astro';
@@ -48,6 +49,7 @@ const hero = getImage('bhoramdev-5kg-pack');
 <BaseLayout
   settings={settings}
   canonicalPath="/"
+  jsonLdExtra={[websiteJsonLd(Astro.site)]}
   preloadImage={{ srcset: srcset(hero, 'avif'), sizes: HERO_IMAGE_SIZES }}
 >
   <Hero hero={settings.hero} featuredAvailable={Boolean(featured?.isPublished)} />

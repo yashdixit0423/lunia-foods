@@ -303,6 +303,8 @@ const path = Astro.url.pathname;
   // Cart drawer: the bag icon opens it (no JS → /cart page). The cart UI module is
   // loaded on first open so pages don't pay for it up front.
   const cartDrawer = document.querySelector<HTMLDialogElement>('[data-cart-drawer]');
+  // Focus goes back to whatever opened the drawer (bag icon, or "Add to bag" on a product).
+  let returnFocus: HTMLElement | null = null;
   const openCart = async (instant: boolean) => {
     if (
       !cartDrawer ||
@@ -319,6 +321,7 @@ const path = Astro.url.pathname;
         ?.querySelector<HTMLElement & { refresh?: (d?: number) => void }>('cart-view')
         ?.refresh?.(0);
     cartDrawer.toggleAttribute('data-instant', instant);
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     cartDrawer.showModal();
   };
   bagLink?.addEventListener('click', (e) => {
@@ -333,7 +336,10 @@ const path = Astro.url.pathname;
   cartDrawer?.addEventListener('click', (e) => {
     if (e.target === cartDrawer) cartDrawer.close();
   });
-  cartDrawer?.addEventListener('close', () => bagLink?.focus());
+  cartDrawer?.addEventListener('close', () => {
+    (returnFocus?.isConnected ? returnFocus : bagLink)?.focus();
+    returnFocus = null;
+  });
 
   // Sticky header state via a sentinel (no scroll listeners).
   const header = document.querySelector<HTMLElement>('[data-header]');

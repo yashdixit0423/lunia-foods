@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
-import { z } from 'zod';
+import { z } from '@/lib/validation/zod';
 import images from '@/data/images.json';
 import { slugify, toPaise, toRupees } from '../format';
 import { errorMessage, sb } from '../supabase';

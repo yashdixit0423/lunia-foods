@@ -1,5 +1,6 @@
 import { defineMiddleware, sequence } from 'astro:middleware';
 import { createRequestClient } from '@/lib/supabase/ssr';
+import { isIndexable } from '@/lib/site/indexing';
 
 // Cache policy (PLAN §2.1): public pages are CDN-cacheable for 5 minutes with
 // long stale-while-revalidate; anything personal or transactional is never cached.
@@ -53,4 +54,28 @@ const cache = defineMiddleware(async (context, next) => {
   return response;
 });
 
-export const onRequest = sequence(auth, cache);
+// Security headers (PLAN Phase 6.5). The Content-Security-Policy itself (with per-page
+// script hashes) comes from Astro's `security.csp` in astro.config.mjs.
+const SECURITY_HEADERS: Record<string, string> = {
+  'strict-transport-security': 'max-age=63072000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin-allow-popups', // Razorpay UPI/netbanking popups
+  'permissions-policy':
+    'camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")',
+};
+
+const security = defineMiddleware(async (context, next) => {
+  const response = await next();
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!response.headers.has(k)) response.headers.set(k, v);
+  }
+  const path = context.url.pathname;
+  if (!isIndexable() || PRIVATE.some((re) => re.test(path))) {
+    response.headers.set('x-robots-tag', 'noindex, nofollow');
+  }
+  return response;
+});
+
+export const onRequest = sequence(security, auth, cache);

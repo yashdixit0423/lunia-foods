@@ -34,7 +34,7 @@ test.describe('WhatsApp (demo number)', () => {
     );
     await expect(page).toHaveURL(/localhost:\d+\/$/); // no navigation away
     const events = await page.evaluate(
-      () => (window.dataLayer ?? []) as { event: string; context?: string }[],
+      () => (window.lfEvents ?? []) as { event: string; context?: string }[],
     );
     expect(events).toContainEqual({ event: 'whatsapp_click', context: 'floating' });
     await dialog.getByRole('button', { name: 'Close' }).click();

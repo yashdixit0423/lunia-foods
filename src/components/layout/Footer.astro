@@ -5,8 +5,10 @@ import Logo from './Logo.astro';
 interface Props {
   business: Settings['business'];
   socials: Settings['socials']['items'];
+  /** Show "Cookie preferences" (only when analytics IDs are configured). */
+  consentControls?: boolean;
 }
-const { business, socials } = Astro.props;
+const { business, socials, consentControls = false } = Astro.props;
 const year = new Date().getFullYear();
 
 const columns = [
@@ -90,10 +92,22 @@ const hasBusiness = Boolean(
       </address>
     )}
     <p>© {year} Lunia Foods. All rights reserved.</p>
+    {consentControls && (
+      <button type="button" class="footer-consent" data-consent-open>
+        Cookie preferences
+      </button>
+    )}
   </div>
 </footer>
 
 <style>
+  .footer-consent {
+    justify-self: start;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .site-footer {
     background: var(--green-900);
     color: color-mix(in srgb, var(--ivory) 86%, transparent);

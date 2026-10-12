@@ -24,7 +24,9 @@
     "test:db": "node scripts/test-db.mjs",
     "test:db:supabase": "node scripts/test-db.mjs --supabase",
     "test:functions": "cd supabase/functions && deno test --allow-net --allow-env --allow-read tests/",
-    "check:functions": "cd supabase/functions && deno check create-order/index.ts verify-payment/index.ts razorpay-webhook/index.ts"
+    "check:functions": "cd supabase/functions && deno check create-order/index.ts verify-payment/index.ts razorpay-webhook/index.ts",
+    "scan:secrets": "node scripts/scan-client-secrets.mjs",
+    "budget:js": "node scripts/js-budget.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.7",

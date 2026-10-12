@@ -98,3 +98,103 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]): Record
     })),
   };
 }
+
+export function websiteJsonLd(site: URL | undefined): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: absoluteUrl('/', site),
+    inLanguage: 'en-IN',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${absoluteUrl('/shop', site)}?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+/** ISO 8601 duration for whole minutes (schema.org prepTime/cookTime). */
+export function isoMinutes(min: number): string {
+  return `PT${Math.max(0, Math.round(min))}M`;
+}
+
+export interface RecipeLdInput {
+  url: string;
+  name: string;
+  description: string | null;
+  image: string | null;
+  prepMinutes: number | null;
+  cookMinutes: number | null;
+  servings: number | null;
+  ingredients: string[];
+  steps: string[];
+  datePublished: string | null;
+}
+
+/** Recipe JSON-LD from published recipe fields only (no ratings, nutrition or times we don't have). */
+export function recipeJsonLd(r: RecipeLdInput): Record<string, unknown> {
+  const total = (r.prepMinutes ?? 0) + (r.cookMinutes ?? 0);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    name: r.name,
+    url: r.url,
+    author: { '@type': 'Organization', name: SITE_NAME },
+    ...(r.description ? { description: r.description } : {}),
+    ...(r.image ? { image: [r.image] } : {}),
+    ...(r.prepMinutes != null ? { prepTime: isoMinutes(r.prepMinutes) } : {}),
+    ...(r.cookMinutes != null ? { cookTime: isoMinutes(r.cookMinutes) } : {}),
+    ...(r.prepMinutes != null && r.cookMinutes != null ? { totalTime: isoMinutes(total) } : {}),
+    ...(r.servings != null ? { recipeYield: `${r.servings} servings` } : {}),
+    ...(r.datePublished ? { datePublished: r.datePublished.slice(0, 10) } : {}),
+    recipeIngredient: r.ingredients,
+    recipeInstructions: r.steps.map((text) => ({ '@type': 'HowToStep', text })),
+  };
+}
+
+export interface SitemapEntry {
+  path: string;
+  lastmod?: string | null;
+}
+
+/** Paths that must never be indexed or listed (private, transactional or admin). */
+export const PRIVATE_PATHS = [
+  '/admin',
+  '/account',
+  '/cart',
+  '/checkout',
+  '/order-confirmation',
+  '/track-order',
+  '/api',
+];
+
+const xmlEscape = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function sitemapXml(entries: SitemapEntry[], site: URL | undefined): string {
+  const seen = new Set<string>();
+  const urls = entries
+    .filter((e) => !PRIVATE_PATHS.some((p) => e.path === p || e.path.startsWith(`${p}/`)))
+    .filter((e) => (seen.has(e.path) ? false : (seen.add(e.path), true)))
+    .map((e) => {
+      const lastmod = e.lastmod ? `<lastmod>${e.lastmod.slice(0, 10)}</lastmod>` : '';
+      return `  <url><loc>${xmlEscape(absoluteUrl(e.path, site))}</loc>${lastmod}</url>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+/** robots.txt. Non-production hosts are disallowed entirely so previews never get indexed. */
+export function robotsTxt(site: URL | undefined, production: boolean): string {
+  if (!production) return 'User-agent: *\nDisallow: /\n';
+  return [
+    'User-agent: *',
+    ...PRIVATE_PATHS.map((p) => `Disallow: ${p}`),
+    '',
+    `Sitemap: ${absoluteUrl('/sitemap.xml', site)}`,
+    '',
+  ].join('\n');
+}

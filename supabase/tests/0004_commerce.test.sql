@@ -333,4 +333,34 @@ do $$ begin
 end $$;
 reset role;
 
+-- Phase 6 security pass: the two remaining public write paths are rate-limited too.
+update public.inventory set on_hand = on_hand + 100 where variant_id = '43000000-0000-0000-0000-00000000000a';
+set local role service_role;
+select set_config('request.jwt.claim.role', 'service_role', true);
+do $$ begin
+  for i in 1..5 loop
+    if (public.create_order(pg_temp.order_input('key-flood-' || lpad(i::text, 10, '0'), pg_temp.items('a', '1'), email => 'Flood@Example.com'),
+        encode(extensions.digest('token-flood-' || i || repeat('x', 40), 'sha256'), 'hex')) ->> 'ok')::boolean is not true then
+      raise exception 'setup: order % was not created', i;
+    end if;
+  end loop;
+end $$;
+select pg_temp.assert(
+  (public.create_order(pg_temp.order_input('key-flood-0000000006', pg_temp.items('a', '1'), email => 'flood@EXAMPLE.com'),
+     encode(extensions.digest('token-flood-6' || repeat('x', 40), 'sha256'), 'hex')) ->> 'error') = 'rate_limited',
+  'create_order: 6th order for one email within 10 minutes is refused (case-insensitive)');
+reset role;
+
+insert into public.newsletter_subscriptions (email, consent_text)
+  select 'bulk' || i || '@example.com', 'I agree' from generate_series(1, 100) i;
+set local role anon;
+do $$ begin
+  perform public.subscribe_newsletter('one-more@example.com', 'I agree');
+  raise exception 'newsletter rate limit not enforced';
+exception when raise_exception then
+  if sqlerrm <> 'rate_limited' then raise; end if;
+  raise notice 'ok - newsletter: 101st signup within 10 minutes is refused';
+end $$;
+reset role;
+
 rollback;
