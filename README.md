@@ -54,26 +54,30 @@ data is entered and verified. To browse the DEV SEED catalogue locally, start th
 **local** Supabase and refuse to run against a remote project. For manual QA:
 `node --experimental-strip-types scripts/fixtures.mts up|down`.
 
+**Admin.** `/admin` (staff and admin roles). Grant access with `node scripts/grant-admin.mjs <email> [--role staff]`.
+See docs/ADMIN.md for roles, publishing rules and the audit log.
+
 **`PUBLIC_SITE_URL` must equal the public origin.** Astro's CSRF check rejects form POSTs whose `Origin`
 does not match `site`.
 
 ## Scripts
 
-| Script                                           | What it does                                                                                                                                             |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev` / `build` / `preview`              | Astro dev server, production build, and a server for the build                                                                                           |
-| `npm run typecheck`                              | `astro check` + `tsc --noEmit`                                                                                                                           |
-| `npm run lint`                                   | ESLint (TS strict, Astro, jsx-a11y strict, react-hooks), zero warnings allowed                                                                           |
-| `npm run format` / `format:check`                | Prettier                                                                                                                                                 |
-| `npm run test`                                   | Vitest unit/component tests                                                                                                                              |
-| `npm run test:db`                                | Applies all migrations to a throwaway local Postgres and runs `supabase/tests/*.test.sql`. Needs Postgres binaries; set `PG_BIN` if they are not on PATH |
-| `npm run test:e2e`                               | Playwright (mobile + desktop) against the production build on port 4330                                                                                  |
-| `npm run assets:interim`                         | Rebuilds the interim logo/pack crops in `assets/derived/`                                                                                                |
-| `npm run images`                                 | Rebuilds `public/images/` (AVIF + WebP) and `src/data/images.json`                                                                                       |
-| `npm run db:types`                               | Generates `src/types/database.ts` from the Supabase project (needs `.env`)                                                                               |
-| `npm run check`                                  | typecheck → lint → test → build                                                                                                                          |
-| `npm run check:functions` / `test:functions`     | Deno type-check / integration tests for the Edge Functions (local Supabase; Razorpay API replaced by a test double)                                      |
-| `node scripts/lighthouse.mjs "<label>" [routes]` | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`, measured through `scripts/gzip-proxy.mjs` (production-like compression)              |
+| Script                                                                                               | What it does                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev` / `build` / `preview`                                                                  | Astro dev server, production build, and a server for the build                                                                                           |
+| `npm run typecheck`                                                                                  | `astro check` + `tsc --noEmit`                                                                                                                           |
+| `npm run lint`                                                                                       | ESLint (TS strict, Astro, jsx-a11y strict, react-hooks), zero warnings allowed                                                                           |
+| `npm run format` / `format:check`                                                                    | Prettier                                                                                                                                                 |
+| `npm run test`                                                                                       | Vitest unit/component tests                                                                                                                              |
+| `npm run test:db`                                                                                    | Applies all migrations to a throwaway local Postgres and runs `supabase/tests/*.test.sql`. Needs Postgres binaries; set `PG_BIN` if they are not on PATH |
+| `npm run test:e2e`                                                                                   | Playwright (mobile + desktop) against the production build on port 4330                                                                                  |
+| `npm run assets:interim`                                                                             | Rebuilds the interim logo/pack crops in `assets/derived/`                                                                                                |
+| `npm run images`                                                                                     | Rebuilds `public/images/` (AVIF + WebP) and `src/data/images.json`                                                                                       |
+| `npm run db:types`                                                                                   | Generates `src/types/database.ts` from the Supabase project (needs `.env`)                                                                               |
+| `npm run check`                                                                                      | typecheck → lint → test → build                                                                                                                          |
+| `node scripts/grant-admin.mjs <email> [--role admin\|staff] [--revoke] [--create --password-file f]` | Gives (or removes) admin/staff access; never prints passwords                                                                                            |
+| `npm run check:functions` / `test:functions`                                                         | Deno type-check / integration tests for the Edge Functions (local Supabase; Razorpay API replaced by a test double)                                      |
+| `node scripts/lighthouse.mjs "<label>" [routes]`                                                     | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`, measured through `scripts/gzip-proxy.mjs` (production-like compression)              |
 
 ## Layout
 
@@ -82,7 +86,8 @@ assets/reference/   original images (unchanged)     assets/derived/   interim cr
 public/images/      generated AVIF/WebP             scripts/          asset, DB and Lighthouse tooling
 src/lib/            money (paise), supabase clients  src/data/         generated image metadata
 supabase/           config, migrations, SQL tests    tests/            unit + e2e
-docs/               asset manifest, business info, Lighthouse log
+docs/               asset manifest, business info, Lighthouse log, admin/payments/WhatsApp guides
+src/admin/          admin SPA (mounted at /admin)
 ```
 
 ## Rules this codebase enforces

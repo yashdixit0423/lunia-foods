@@ -63,6 +63,16 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ✅ Fallback: no valid number → every WhatsApp element disappears; the contact form remains (E2E, isolated serial project)
 - ❌ Not tested: opening a real WhatsApp chat (no real number, by design)
 
-## Phase 5: Admin ⬜
+## Phase 5: Admin ✅
+
+- ✅ Migration `0006_admin`: `audit_logs` + trigger (actor, before/after) on all managed tables; `require_staff/require_admin`; fulfilment, cancel, record-refund, COD mark-paid (reason ≥ 5 chars), notes RPCs; `admin_dashboard`, `admin_report` (documented definitions); atomic `admin_save_product` (stock ≥ reserved); storage buckets with admin-only writes; ordered rows can't be deleted. SQL tests: 167 assertions on throwaway Postgres + local Supabase
+- ✅ `/admin` React SPA (React Router, TanStack Query, RHF + Zod): sign-in only (no sign-up), staff vs admin gating in UI **and** database
+- ✅ Products (variants, verified-before-publish, SEO preview, images with required alt), categories, coupons, delivery zones, orders (search/filter, fulfilment timeline, tracking ref), enquiries, review moderation, site content & settings, policy pages (blocks publishing with `[To be confirmed]`), recipes, audit log
+- ✅ Dashboard + reports: single-series column charts with hover tooltip and table view, CSV export with formula-injection guard
+- ✅ `scripts/grant-admin.mjs` (grant/revoke/create; never prints passwords); docs/ADMIN.md
+- ✅ E2E (`phase5-admin.serial.spec.ts`, 10 tests): access control (anon/customer/staff/wrong password); create → verify → publish → storefront → price edit (+ audit row); COD order → full fulfilment → cash received → customer tracking; admin coupon in bag; announcement edit on site; enquiry → replied; review approval shows on product; reports chart/table/CSV; axe (no serious/critical) on login + 5 admin pages; no page overflow at 390px
+- ✅ Fixed while testing: login brand contrast (gold → deep gold on white), invalid ARIA on chart bars, mobile grid blow-out from wide tables (tables now scroll in labelled regions)
+- ⚠️ Admin first load ≈ 150 KB JS gz (React Router + Query + Supabase); storefront pages unchanged (0–2 KB entry JS)
+- ❌ Not tested: real Razorpay refunds (refunds are recorded only); image upload to cloud storage (tested locally only, no cloud project); Lighthouse on admin (not a target)
 
 ## Phase 6: Launch readiness ⬜

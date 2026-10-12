@@ -19,6 +19,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"audit_logs": {
+                  Row: {
+                    "action": string,"actor_email": string | null,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string | null,"id": number,"note": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_email"?: string | null,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity": string,"entity_id"?: string | null,"id"?: never,"note"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_email"?: string | null,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity"?: string,"entity_id"?: string | null,"id"?: never,"note"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"categories": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"image_alt": string | null,"image_path": string | null,"is_active": boolean,"name": string,"parent_id": string | null,"seo_description": string | null,"seo_title": string | null,"slug": string,"sort_order": number,"updated_at": string
@@ -469,7 +483,31 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "attach_razorpay_order":
+            "admin_cancel_order":
+{ Args: { "p_order": string,"p_reason": string }; Returns: Json
+                           },
+"admin_dashboard":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"admin_mark_paid_offline":
+{ Args: { "p_order": string,"p_reason": string }; Returns: Json
+                           },
+"admin_record_refund":
+{ Args: { "p_amount_paise": number,"p_note": string,"p_order": string }; Returns: Json
+                           },
+"admin_report":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"admin_save_product":
+{ Args: { "p": Json }; Returns: string
+                           },
+"admin_update_fulfilment":
+{ Args: { "p_note"?: string,"p_order": string,"p_to": Database["public"]['Enums']["fulfilment_status"],"p_tracking"?: string }; Returns: Json
+                           },
+"admin_update_order_notes":
+{ Args: { "p_note": string,"p_order": string }; Returns: Json
+                           },
+"attach_razorpay_order":
 { Args: { "p_amount": number,"p_order": string,"p_razorpay_order_id": string }; Returns: undefined
                            },
 "can_preview_catalog":
@@ -540,6 +578,12 @@ isOneToOne: false
 "request_role":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"require_admin":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"require_staff":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "search_catalog":
 { Args: { "p_category"?: string,"p_in_stock"?: boolean,"p_include_unpublished"?: boolean,"p_limit"?: number,"p_max_paise"?: number,"p_min_paise"?: number,"p_offset"?: number,"p_q"?: string,"p_sort"?: string }; Returns: {
               "brand_name": string,"category_name": string,"category_slug": string,"created_at": string,"data_verified": boolean,"id": string,"image_alt": string,"image_path": string,"in_stock": boolean,"is_featured": boolean,"max_price_paise": number,"min_price_paise": number,"mrp_paise_at_min": number,"name": string,"name_hi": string,"short_description": string,"slug": string,"status": Database["public"]['Enums']["product_status"],"total_count": number,"variant_count": number
@@ -550,6 +594,9 @@ isOneToOne: false
                            },
 "subscribe_newsletter":
 { Args: { "p_consent_text": string,"p_email": string,"p_name"?: string }; Returns: string
+                           },
+"write_audit":
+{ Args: { "p_action": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_note"?: string }; Returns: undefined
                            }
           }
           Enums: {

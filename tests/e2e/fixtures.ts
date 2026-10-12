@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../src/types/database';
 
@@ -37,6 +38,8 @@ export async function removeFixtures(db = adminClient()): Promise<void> {
   await db.from('categories').delete().like('slug', 'e2e-%');
   await db.from('shipping_zones').delete().eq('name', E2E_ZONE);
   await db.from('coupons').delete().eq('code', E2E_COUPON);
+  await db.from('coupons').delete().like('code', 'E2EADM%');
+  await db.from('reviews').delete().like('author_name', 'E2E %');
   // Restore checkout settings changed for the run.
   const { data } = await db.from('site_settings').select('value').eq('key', 'checkout').single();
   const value = (data?.value ?? {}) as Record<string, unknown>;
@@ -56,6 +59,9 @@ export async function removeFixtures(db = adminClient()): Promise<void> {
 
 export async function createFixtures(db = adminClient()): Promise<void> {
   await removeFixtures(db);
+  // Every test hits /track-order from 127.0.0.1; back-to-back runs would otherwise trip the
+  // real 10-per-10-minutes lookup limit. Local test DB only.
+  await db.from('order_lookup_attempts').delete().gte('created_at', '1970-01-01');
   const { data: cat, error: catErr } = await db
     .from('categories')
     .insert({ slug: FIX.category.slug, name: FIX.category.name, is_active: true, sort_order: 99 })
@@ -194,4 +200,55 @@ export async function createFixtures(db = adminClient()): Promise<void> {
     },
   ]);
   if (imgErr) throw imgErr;
+}
+
+// ── Test accounts (admin / staff / customer) ────────────────────────
+export const USERS_FILE = 'test-results/.e2e-users.json';
+export interface TestUsers {
+  admin: { email: string; password: string };
+  staff: { email: string; password: string };
+  customer: { email: string; password: string };
+}
+
+export async function createUsers(db = adminClient()): Promise<TestUsers> {
+  await removeUsers(db);
+  const make = (role: string) => ({
+    email: `e2e-${role}@${E2E_EMAIL_DOMAIN}`,
+    password: randomBytes(18).toString('base64url'),
+  });
+  const users: TestUsers = {
+    admin: make('admin'),
+    staff: make('staff'),
+    customer: make('customer'),
+  };
+  for (const [role, u] of Object.entries(users) as [
+    keyof TestUsers,
+    { email: string; password: string },
+  ][]) {
+    const { data, error } = await db.auth.admin.createUser({
+      email: u.email,
+      password: u.password,
+      email_confirm: true,
+    });
+    if (error) throw error;
+    if (role !== 'customer') {
+      const { error: rErr } = await db.from('user_roles').insert({ user_id: data.user.id, role });
+      if (rErr) throw rErr;
+    }
+  }
+  mkdirSync('test-results', { recursive: true });
+  writeFileSync(USERS_FILE, JSON.stringify(users), { mode: 0o600 });
+  return users;
+}
+
+export function readUsers(): TestUsers {
+  return JSON.parse(readFileSync(USERS_FILE, 'utf8')) as TestUsers;
+}
+
+export async function removeUsers(db = adminClient()): Promise<void> {
+  const { data } = await db.auth.admin.listUsers({ perPage: 1000 });
+  for (const u of data?.users ?? []) {
+    if (u.email?.startsWith('e2e-') && u.email.endsWith(`@${E2E_EMAIL_DOMAIN}`))
+      await db.auth.admin.deleteUser(u.id);
+  }
 }

@@ -1,0 +1,26 @@
+---
+// Admin SPA (React Router) under /admin/*. Not indexed, never cached; all data
+// access goes through Supabase RLS and role-checked SQL functions.
+import '@/styles/global.css';
+import AdminApp from '@/admin/AdminApp';
+
+export const prerender = false;
+Astro.response.headers.set('cache-control', 'private, no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="same-origin" />
+    <title>Admin · Lunia Foods</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  </head>
+  <body>
+    <AdminApp client:only="react" />
+    <noscript>The admin needs JavaScript.</noscript>
+  </body>
+</html>
