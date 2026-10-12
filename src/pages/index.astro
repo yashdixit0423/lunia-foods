@@ -1,17 +1,29 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CategoryGrid from '@/components/home/CategoryGrid.astro';
 import FeaturedProduct from '@/components/home/FeaturedProduct.astro';
 import Hero from '@/components/home/Hero.astro';
 import Newsletter from '@/components/home/Newsletter.astro';
 import PromiseSection from '@/components/home/PromiseSection.astro';
 import RecipesSection from '@/components/home/RecipesSection.astro';
+import ReviewsSection from '@/components/home/ReviewsSection.astro';
 import StorySection from '@/components/home/StorySection.astro';
 import TrustStrip from '@/components/home/TrustStrip.astro';
+import { getApprovedReviewsForHome, getCategoryCards, getProduct } from '@/lib/catalog/queries';
+import { isCatalogPreview } from '@/lib/catalog/preview';
 import { getPublishedRecipes } from '@/lib/content/recipes';
 import { getSettings } from '@/lib/content/settings';
 import { getImage, HERO_IMAGE_SIZES, srcset } from '@/lib/images';
 
-const [{ settings }, recipes] = await Promise.all([getSettings(), getPublishedRecipes()]);
+const preview = isCatalogPreview(Astro.site, Astro.url);
+const FEATURED_SLUG = 'bhoramdev-chakki-fresh-atta';
+const [{ settings }, recipes, categories, featured, reviews] = await Promise.all([
+  getSettings(),
+  getPublishedRecipes(),
+  getCategoryCards(preview),
+  getProduct(FEATURED_SLUG, preview),
+  getApprovedReviewsForHome(),
+]);
 
 const statusParam = Astro.url.searchParams.get('newsletter');
 const NEWSLETTER_MESSAGES: Record<string, { ok: boolean; message: string }> = {
@@ -37,11 +49,13 @@ const hero = getImage('bhoramdev-5kg-pack');
   canonicalPath="/"
   preloadImage={{ srcset: srcset(hero, 'avif'), sizes: HERO_IMAGE_SIZES }}
 >
-  <Hero hero={settings.hero} featuredAvailable={false} />
+  <Hero hero={settings.hero} featuredAvailable={Boolean(featured?.isPublished)} />
   <TrustStrip items={settings.trust.items} />
-  <FeaturedProduct product={null} />
+  <CategoryGrid categories={categories} />
+  <FeaturedProduct product={featured} />
   <StorySection story={settings.story} />
   <PromiseSection items={settings.promise.items} />
   <RecipesSection recipes={recipes} />
+  <ReviewsSection reviews={reviews} />
   <Newsletter newsletter={settings.newsletter} result={newsletterResult} />
 </BaseLayout>

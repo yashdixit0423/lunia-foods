@@ -1,0 +1,347 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import DevSeedBadge from '@/components/products/DevSeedBadge.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import { SORT_LABELS, SORTS } from '@/lib/catalog/constants';
+import { parseShopParams, shopHref } from '@/lib/catalog/params';
+import { isCatalogPreview } from '@/lib/catalog/preview';
+import { getCategoryCards, searchCatalog } from '@/lib/catalog/queries';
+
+const preview = isCatalogPreview(Astro.site, Astro.url);
+const query = parseShopParams(Astro.url.searchParams);
+const [result, categories] = await Promise.all([
+  searchCatalog(query, preview),
+  getCategoryCards(preview),
+]);
+const activeCategories = categories.filter((c) => c.isActive);
+const currentCategory = activeCategories.find((c) => c.slug === query.category);
+const hasFilters = Object.keys(query.raw).some((k) => k !== 'sort');
+
+const title = query.q ? `Search results for “${query.q}”` : (currentCategory?.name ?? 'Shop');
+const countText = result.total === 1 ? '1 product' : `${result.total} products`;
+// Search result pages and deep filter combinations are not indexed; the canonical is the unfiltered list.
+const canonicalPath = currentCategory && !query.q ? `/category/${currentCategory.slug}` : '/shop';
+---
+
+<BaseLayout
+  title={
+    query.q ? `Search: ${query.q}` : currentCategory ? `${currentCategory.name} — Shop` : 'Shop'
+  }
+  description="Browse Lunia Foods products, including Bhoramdev Chakki Fresh Atta."
+  canonicalPath={canonicalPath}
+  noindex={Boolean(query.q) || result.page > 1}
+>
+  <PageHeader eyebrow="Shop" title={title}>
+    {preview && <DevSeedBadge block />}
+  </PageHeader>
+
+  <section class="container-x shop" aria-label="Products">
+    <form method="get" action="/shop" class="filters" role="search" data-filters>
+      <div class="field filter-search">
+        <label for="search" class="field-label">
+          Search
+        </label>
+        <input
+          id="search"
+          name="q"
+          type="search"
+          class="input"
+          value={query.q ?? ''}
+          placeholder="Search products"
+          maxlength="80"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-more" data-collapsed={hasFilters ? 'false' : 'true'}>
+        <button
+          type="button"
+          class="filter-toggle"
+          aria-expanded={hasFilters ? 'true' : 'false'}
+          aria-controls="filter-grid"
+          data-filter-toggle
+        >
+          Filters{hasFilters && <span class="filter-dot" aria-label="(active)"></span>}
+        </button>
+        <div class="filter-grid" id="filter-grid">
+          <div class="field">
+            <label for="f-category" class="field-label">
+              Category
+            </label>
+            <select id="f-category" name="category" class="input" data-autosubmit>
+              <option value="">All categories</option>
+              {activeCategories.map((c) => (
+                <option value={c.slug} selected={c.slug === query.category}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <fieldset class="field price-range">
+            <legend class="field-label">Price (₹)</legend>
+            <div class="price-inputs">
+              <label class="sr-only" for="f-min">
+                Minimum price in rupees
+              </label>
+              <input
+                id="f-min"
+                name="min"
+                inputmode="decimal"
+                class="input"
+                placeholder="Min"
+                value={query.raw.min ?? ''}
+                pattern="\d+(\.\d{1,2})?"
+              />
+              <span aria-hidden="true">–</span>
+              <label class="sr-only" for="f-max">
+                Maximum price in rupees
+              </label>
+              <input
+                id="f-max"
+                name="max"
+                inputmode="decimal"
+                class="input"
+                placeholder="Max"
+                value={query.raw.max ?? ''}
+                pattern="\d+(\.\d{1,2})?"
+              />
+            </div>
+          </fieldset>
+          <label class="check">
+            <input type="checkbox" name="stock" value="1" checked={query.inStock} data-autosubmit />
+            In stock only
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-sort" class="field-label">
+          Sort by
+        </label>
+        <select id="f-sort" name="sort" class="input" data-autosubmit>
+          {SORTS.map((s) => (
+            <option value={s} selected={s === query.sort}>
+              {SORT_LABELS[s]}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <Button type="submit">Apply</Button>
+        {hasFilters && (
+          <a href="/shop" class="clear-link">
+            Clear all
+          </a>
+        )}
+      </div>
+    </form>
+
+    <div class="results" data-results>
+      {!result.ok ? (
+        <EmptyState
+          title="We couldn't load products right now"
+          body="Please refresh the page in a moment."
+        >
+          <Button href={Astro.url.pathname + Astro.url.search}>Try again</Button>
+        </EmptyState>
+      ) : result.total === 0 && !hasFilters ? (
+        <EmptyState
+          title="Our online shop opens soon"
+          body="Products will appear here as soon as their details and prices are confirmed. In the meantime, we're happy to help directly."
+        >
+          <Button href="/contact">Contact us</Button>
+          <Button href="/our-story" variant="secondary">
+            Our story
+          </Button>
+        </EmptyState>
+      ) : result.total === 0 ? (
+        <EmptyState
+          title="No products match"
+          body="Try a different search term or remove some filters."
+        >
+          <Button href="/shop">Clear all filters</Button>
+        </EmptyState>
+      ) : (
+        <>
+          <p class="result-count" role="status">
+            {countText}
+          </p>
+          <ul class="product-grid">
+            {result.items.map((item, i) => (
+              <li>
+                <ProductCard item={item} eager={i < 2} headingLevel="h2" />
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            page={result.page}
+            pageCount={result.pageCount}
+            hrefFor={(p) => shopHref(query.raw, { page: String(p) })}
+          />
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Filters auto-apply on select/checkbox change; text inputs apply on Enter/Apply.
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    form
+      .querySelectorAll('[data-autosubmit]')
+      .forEach((el) => el.addEventListener('change', () => form.requestSubmit()));
+    form.addEventListener('submit', () => {
+      // Keep URLs clean: drop empty fields.
+      form
+        .querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[name], select[name]')
+        .forEach((el) => {
+          const isDefaultSort = el.name === 'sort' && el.value === 'featured';
+          const isUnchecked =
+            el instanceof HTMLInputElement && el.type === 'checkbox' && !el.checked;
+          if (!el.value || isDefaultSort || isUnchecked) el.disabled = true;
+        });
+      document.querySelector('[data-results]')?.setAttribute('aria-busy', 'true');
+    });
+    const toggle = form.querySelector<HTMLButtonElement>('[data-filter-toggle]');
+    toggle?.addEventListener('click', () => {
+      const box = toggle.parentElement;
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      box?.setAttribute('data-collapsed', String(!open));
+    });
+    // bfcache: re-enable fields when navigating back.
+    window.addEventListener('pageshow', () =>
+      form.querySelectorAll<HTMLInputElement>('[disabled]').forEach((el) => (el.disabled = false)),
+    );
+  }
+</script>
+
+<style>
+  .shop {
+    display: grid;
+    gap: 2rem;
+    padding-block: 2rem clamp(4rem, 3rem + 4vw, 7rem);
+  }
+  .filters {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .filter-more {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+    background: var(--white);
+  }
+  /* Toggle exists only with JS on small screens; without JS the filters are always shown. */
+  .filter-toggle {
+    display: none;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    min-height: 48px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .filter-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green-700);
+  }
+  :global(.js) .filter-toggle {
+    display: flex;
+  }
+  :global(.js) .filter-more[data-collapsed='true'] .filter-grid {
+    display: none;
+  }
+  .filter-grid {
+    padding-top: 1rem;
+  }
+  :global(.js) .filter-grid {
+    padding-top: 0;
+  }
+  .filter-grid {
+    display: grid;
+    gap: 1rem;
+    padding: 0 1rem 1rem;
+  }
+  .price-range {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .price-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .check {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green-700);
+  }
+  .filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .clear-link {
+    color: var(--green-700);
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+  .results[aria-busy='true'] {
+    opacity: 0.55;
+    transition: opacity 160ms ease;
+  }
+  .result-count {
+    font-size: var(--text-small);
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .product-grid {
+    display: grid;
+    gap: 2.5rem 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+  @media (min-width: 1024px) {
+    .shop {
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: clamp(32px, 4vw, 64px);
+    }
+    .filters {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+    .filter-more {
+      border: 0;
+      background: transparent;
+    }
+    :global(.js) .filter-toggle {
+      display: none;
+    }
+    :global(.js) .filter-more[data-collapsed='true'] .filter-grid,
+    .filter-grid {
+      display: grid;
+      padding: 0;
+    }
+  }
+</style>

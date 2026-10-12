@@ -1,0 +1,28 @@
+---
+// §3.7 #10: rendered only when genuine, approved reviews exist. No placeholders.
+import ReviewList from '@/components/products/ReviewList.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { ReviewView } from '@/lib/catalog/queries';
+
+interface Props {
+  reviews: (ReviewView & { productName: string })[];
+}
+const { reviews } = Astro.props;
+---
+
+{reviews.length > 0 && (
+  <section class="section-y" aria-labelledby="home-reviews-title">
+    <div class="container-x">
+      <SectionHeading eyebrow="Reviews" title="From our customers" id="home-reviews-title" />
+      <div class="home-reviews">
+        <ReviewList reviews={reviews} />
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .home-reviews {
+    margin-top: 2.5rem;
+  }
+</style>

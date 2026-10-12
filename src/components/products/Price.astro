@@ -1,0 +1,65 @@
+---
+// Price (+ MRP and saving only when MRP exists and is higher). Paise in, INR out.
+import { formatINR } from '@/lib/money';
+
+interface Props {
+  pricePaise: number | null;
+  mrpPaise?: number | null;
+  /** "from ₹X" for products with several variants at different prices. */
+  from?: boolean;
+  size?: 'sm' | 'lg';
+}
+const { pricePaise, mrpPaise = null, from = false, size = 'sm' } = Astro.props;
+const showMrp = pricePaise != null && mrpPaise != null && mrpPaise > pricePaise;
+const savePct = showMrp ? Math.round(((mrpPaise - pricePaise) / mrpPaise) * 100) : 0;
+---
+
+{pricePaise != null && (
+  <p class:list={['price', `price-${size}`]}>
+    {from && <span class="price-from">from</span>}
+    <span class="price-now tabular">{formatINR(pricePaise)}</span>
+    {showMrp && (
+      <>
+        <span class="price-mrp tabular">
+          <span class="sr-only">MRP </span>
+          <s>{formatINR(mrpPaise)}</s>
+        </span>
+        <span class="price-save">{savePct}% off MRP</span>
+      </>
+    )}
+  </p>
+)}
+
+<style>
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+  }
+  .price-from {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .price-now {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .price-sm .price-now {
+    font-size: 1.0625rem;
+  }
+  .price-lg .price-now {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .price-mrp {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .price-save {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--success);
+  }
+</style>

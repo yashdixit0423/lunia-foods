@@ -74,6 +74,13 @@
   a {
     color: inherit;
   }
+  /* Links inside running text must be distinguishable without colour (WCAG 1.4.1).
+     Tailwind preflight removes underlines; restore them for unclassed inline links. */
+  :where(p, li, dd, figcaption, td) > a:not([class]) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
   ::selection {
     background: var(--cream);
     color: var(--green-900);

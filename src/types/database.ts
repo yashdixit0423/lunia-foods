@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "enquiries": {
+            "categories": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"image_alt": string | null,"image_path": string | null,"is_active": boolean,"name": string,"parent_id": string | null,"seo_description": string | null,"seo_title": string | null,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"image_alt"?: string | null,"image_path"?: string | null,"is_active"?: boolean,"name": string,"parent_id"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"image_alt"?: string | null,"image_path"?: string | null,"is_active"?: boolean,"name"?: string,"parent_id"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "categories_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"enquiries": {
                   Row: {
                     "admin_notes": string | null,"created_at": string,"email": string | null,"id": string,"message": string,"name": string,"phone": string | null,"product_id": string | null,"status": Database["public"]['Enums']["enquiry_status"],"type": Database["public"]['Enums']["enquiry_type"],"updated_at": string
                   }
@@ -18,6 +38,32 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"inventory": {
+                  Row: {
+                    "created_at": string,"id": string,"low_stock_threshold": number,"on_hand": number,"reserved": number,"updated_at": string,"variant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"low_stock_threshold"?: number,"on_hand"?: number,"reserved"?: number,"updated_at"?: string,"variant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"low_stock_threshold"?: number,"on_hand"?: number,"reserved"?: number,"updated_at"?: string,"variant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inventory_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: true
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: true
+      referencedRelation: "variant_availability"
+      referencedColumns: ["variant_id"]
+    }
                   ]
                 },"newsletter_subscriptions": {
                   Row: {
@@ -47,6 +93,98 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"product_brands": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"logo_path": string | null,"name": string,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"logo_path"?: string | null,"name": string,"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"logo_path"?: string | null,"name"?: string,"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"product_images": {
+                  Row: {
+                    "alt": string,"created_at": string,"height": number | null,"id": string,"path": string,"product_id": string,"sort_order": number,"updated_at": string,"variant_id": string | null,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt": string,"created_at"?: string,"height"?: number | null,"id"?: string,"path": string,"product_id": string,"sort_order"?: number,"updated_at"?: string,"variant_id"?: string | null,"width"?: number | null
+                  }
+                  Update: {
+                    "alt"?: string,"created_at"?: string,"height"?: number | null,"id"?: string,"path"?: string,"product_id"?: string,"sort_order"?: number,"updated_at"?: string,"variant_id"?: string | null,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_images_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_images_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_images_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "variant_availability"
+      referencedColumns: ["variant_id"]
+    }
+                  ]
+                },"product_variants": {
+                  Row: {
+                    "barcode": string | null,"created_at": string,"gst_rate_bp": number,"hsn_code": string | null,"id": string,"is_active": boolean,"label": string,"max_qty": number,"min_qty": number,"mrp_paise": number | null,"pack_size": number | null,"price_paise": number,"product_id": string,"sku": string,"sort_order": number,"unit": string | null,"updated_at": string,"weight_grams": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barcode"?: string | null,"created_at"?: string,"gst_rate_bp"?: number,"hsn_code"?: string | null,"id"?: string,"is_active"?: boolean,"label": string,"max_qty"?: number,"min_qty"?: number,"mrp_paise"?: number | null,"pack_size"?: number | null,"price_paise": number,"product_id": string,"sku": string,"sort_order"?: number,"unit"?: string | null,"updated_at"?: string,"weight_grams"?: number | null
+                  }
+                  Update: {
+                    "barcode"?: string | null,"created_at"?: string,"gst_rate_bp"?: number,"hsn_code"?: string | null,"id"?: string,"is_active"?: boolean,"label"?: string,"max_qty"?: number,"min_qty"?: number,"mrp_paise"?: number | null,"pack_size"?: number | null,"price_paise"?: number,"product_id"?: string,"sku"?: string,"sort_order"?: number,"unit"?: string | null,"updated_at"?: string,"weight_grams"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_variants_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "attributes": NonNullable<Json>,"brand_id": string | null,"category_id": string | null,"created_at": string,"data_verified": boolean,"description": string | null,"id": string,"ingredients": string | null,"is_featured": boolean,"name": string,"name_hi": string | null,"parent_brand": string,"published_at": string | null,"seo_description": string | null,"seo_title": string | null,"short_description": string | null,"slug": string,"status": Database["public"]['Enums']["product_status"],"storage_info": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attributes"?: NonNullable<Json>,"brand_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"data_verified"?: boolean,"description"?: string | null,"id"?: string,"ingredients"?: string | null,"is_featured"?: boolean,"name": string,"name_hi"?: string | null,"parent_brand"?: string,"published_at"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["product_status"],"storage_info"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "attributes"?: NonNullable<Json>,"brand_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"data_verified"?: boolean,"description"?: string | null,"id"?: string,"ingredients"?: string | null,"is_featured"?: boolean,"name"?: string,"name_hi"?: string | null,"parent_brand"?: string,"published_at"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"storage_info"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "product_brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"recipes": {
                   Row: {
                     "cook_minutes": number | null,"created_at": string,"id": string,"image_alt": string | null,"image_path": string | null,"ingredients": NonNullable<Json>,"prep_minutes": number | null,"published_at": string | null,"related_product_ids": (string)[],"servings": number | null,"slug": string,"status": Database["public"]['Enums']["page_status"],"steps": NonNullable<Json>,"summary": string | null,"title": string,"updated_at": string
@@ -60,6 +198,26 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"reviews": {
+                  Row: {
+                    "author_name": string,"body": string,"created_at": string,"id": string,"is_verified_purchase": boolean,"order_id": string | null,"product_id": string,"rating": number,"status": Database["public"]['Enums']["review_status"],"title": string | null,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_name": string,"body": string,"created_at"?: string,"id"?: string,"is_verified_purchase"?: boolean,"order_id"?: string | null,"product_id": string,"rating": number,"status"?: Database["public"]['Enums']["review_status"],"title"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "author_name"?: string,"body"?: string,"created_at"?: string,"id"?: string,"is_verified_purchase"?: boolean,"order_id"?: string | null,"product_id"?: string,"rating"?: number,"status"?: Database["public"]['Enums']["review_status"],"title"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"site_settings": {
                   Row: {
@@ -92,10 +250,32 @@ export type Database = {
                 }
           }
           Views: {
-            [_ in never]: never
+            "variant_availability": {
+                  Row: {
+                    "in_stock": boolean | null,"low_stock": boolean | null,"max_orderable": number | null,"product_id": string | null,"variant_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "product_variants_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
-            "has_role":
+            "can_preview_catalog":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"category_cards":
+{ Args: { "p_include_unpublished"?: boolean }; Returns: {
+              "description": string,"id": string,"image_alt": string,"image_path": string,"is_active": boolean,"name": string,"product_count": number,"slug": string,"sort_order": number
+            }[]
+                           },
+"has_role":
 { Args: { "required": Database["public"]['Enums']["app_role"] }; Returns: boolean
                            },
 "is_admin":
@@ -103,6 +283,14 @@ export type Database = {
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"request_role":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"search_catalog":
+{ Args: { "p_category"?: string,"p_in_stock"?: boolean,"p_include_unpublished"?: boolean,"p_limit"?: number,"p_max_paise"?: number,"p_min_paise"?: number,"p_offset"?: number,"p_q"?: string,"p_sort"?: string }; Returns: {
+              "brand_name": string,"category_name": string,"category_slug": string,"created_at": string,"data_verified": boolean,"id": string,"image_alt": string,"image_path": string,"in_stock": boolean,"is_featured": boolean,"max_price_paise": number,"min_price_paise": number,"mrp_paise_at_min": number,"name": string,"name_hi": string,"short_description": string,"slug": string,"status": Database["public"]['Enums']["product_status"],"total_count": number,"variant_count": number
+            }[]
                            },
 "submit_enquiry":
 { Args: { "p_email"?: string,"p_message": string,"p_name": string,"p_phone"?: string,"p_product_id"?: string,"p_type"?: Database["public"]['Enums']["enquiry_type"] }; Returns: string
@@ -112,7 +300,7 @@ export type Database = {
                            }
           }
           Enums: {
-            "app_role": "admin"|"staff","enquiry_status": "new"|"replied"|"closed","enquiry_type": "contact"|"product"|"whatsapp","page_status": "draft"|"published"|"archived","subscription_status": "subscribed"|"unsubscribed"
+            "app_role": "admin"|"staff","enquiry_status": "new"|"replied"|"closed","enquiry_type": "contact"|"product"|"whatsapp","page_status": "draft"|"published"|"archived","product_status": "draft"|"published"|"archived","review_status": "pending"|"approved"|"rejected","subscription_status": "subscribed"|"unsubscribed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -228,7 +416,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "staff"],"enquiry_status": ["new", "replied", "closed"],"enquiry_type": ["contact", "product", "whatsapp"],"page_status": ["draft", "published", "archived"],"subscription_status": ["subscribed", "unsubscribed"]
+            "app_role": ["admin", "staff"],"enquiry_status": ["new", "replied", "closed"],"enquiry_type": ["contact", "product", "whatsapp"],"page_status": ["draft", "published", "archived"],"product_status": ["draft", "published", "archived"],"review_status": ["pending", "approved", "rejected"],"subscription_status": ["subscribed", "unsubscribed"]
           }
         }
 } as const

@@ -1,0 +1,163 @@
+---
+// Shop by category (§3.7 #5): active categories link through with a live product
+// count; inactive ones are shown muted as "Coming soon" and are not links.
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { CategoryInfo } from '@/lib/catalog/queries';
+
+interface Props {
+  categories: CategoryInfo[];
+}
+const { categories } = Astro.props;
+const active = categories.filter((c) => c.isActive);
+const upcoming = categories.filter((c) => !c.isActive);
+const count = (n: number) =>
+  n === 0 ? 'Products coming soon' : `${n} product${n === 1 ? '' : 's'}`;
+---
+
+{categories.length > 0 && (
+  <section class="cats section-y" aria-labelledby="cats-title">
+    <div class="container-x">
+      <SectionHeading eyebrow="Shop by category" title="The everyday pantry" id="cats-title" />
+      <ul class="cats-grid">
+        {active.map((c, i) => (
+          <li
+            class:list={['cat', 'cat-active', 'reveal', i === 0 && 'cat-lead']}
+            style={`--reveal-i:${i}`}
+          >
+            <a href={`/category/${c.slug}`} class="cat-link">
+              <div class="cat-media">
+                {c.image && (
+                  <picture>
+                    {c.image.avifSrcset && (
+                      <source
+                        type="image/avif"
+                        srcset={c.image.avifSrcset}
+                        sizes="(min-width: 900px) 40vw, 90vw"
+                      />
+                    )}
+                    {c.image.webpSrcset && (
+                      <source
+                        type="image/webp"
+                        srcset={c.image.webpSrcset}
+                        sizes="(min-width: 900px) 40vw, 90vw"
+                      />
+                    )}
+                    <img
+                      src={c.image.src}
+                      alt={c.image.alt}
+                      width={c.image.width}
+                      height={c.image.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                )}
+              </div>
+              <div class="cat-text">
+                <h3 class="cat-name">{c.name}</h3>
+                <p class="cat-count">{count(c.productCount)}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+        {upcoming.map((c, i) => (
+          <li class="cat cat-upcoming reveal" style={`--reveal-i:${active.length + i}`}>
+            <h3 class="cat-name">{c.name}</h3>
+            <p class="cat-soon">Coming soon</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .cats-grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cat {
+    border-radius: var(--radius-ui);
+  }
+  .cat-active {
+    grid-column: 1 / -1;
+  }
+  .cat-link {
+    display: grid;
+    gap: 1rem;
+    height: 100%;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: var(--radius-ui);
+    text-decoration: none;
+    color: inherit;
+  }
+  .cat-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .cat-media picture {
+    position: absolute;
+    inset: 0;
+  }
+  /* PackShot rule: never crop a pack. */
+  .cat-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 400ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cat-link:hover .cat-media img {
+      transform: scale(1.03);
+    }
+    .cat-link:hover .cat-name {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+  }
+  .cat-name {
+    font-size: var(--text-h3);
+    color: var(--green-900);
+  }
+  .cat-count {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .cat-upcoming {
+    display: grid;
+    align-content: end;
+    gap: 0.25rem;
+    min-height: 120px;
+    padding: 1.25rem;
+    border: 1px dashed #cdbfa6;
+  }
+  .cat-upcoming .cat-name {
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+  .cat-soon {
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  @media (min-width: 900px) {
+    .cats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(150px, auto);
+    }
+    .cat-active {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+    .cat-lead .cat-link {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

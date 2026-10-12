@@ -3,7 +3,7 @@
 E-commerce site for **Lunia Foods**, launching with **Bhoramdev Chakki Fresh Atta**.
 The approved plan is in [`PLAN.md`](PLAN.md) and progress is tracked in [`CHECKLIST.md`](CHECKLIST.md).
 
-> **Status:** Phases 0–1 done (foundations, brand and homepage). See CHECKLIST.md.
+> **Status:** Phases 0–2 done (foundations, brand and homepage, catalogue). See CHECKLIST.md.
 
 ## Stack
 
@@ -36,6 +36,15 @@ Write the local URL and keys into `.env.local` (git-ignored, overrides `.env`). 
 `npx supabase status -o env`. Delete `.env.local` once real cloud keys are in `.env`. Studio runs at
 http://127.0.0.1:54323 and the Mailpit auth inbox at http://127.0.0.1:54324.
 
+**Catalogue preview.** Seed products are drafts (unverified), so the public shop is empty until real
+data is entered and verified. To browse the DEV SEED catalogue locally, start the dev server with
+`CATALOG_PREVIEW=unverified npm run dev`. It only works on localhost, and every previewed item is labelled
+"DEV SEED — NOT LIVE" and cannot be bought.
+
+**Test fixtures.** E2E tests create and remove their own published fixture products (`e2e-*`) in the
+**local** Supabase and refuse to run against a remote project. For manual QA:
+`node --experimental-strip-types scripts/fixtures.mts up|down`.
+
 **`PUBLIC_SITE_URL` must equal the public origin.** Astro's CSRF check rejects form POSTs whose `Origin`
 does not match `site`.
 
@@ -54,7 +63,7 @@ does not match `site`.
 | `npm run images`                                 | Rebuilds `public/images/` (AVIF + WebP) and `src/data/images.json`                                                                                       |
 | `npm run db:types`                               | Generates `src/types/database.ts` from the Supabase project (needs `.env`)                                                                               |
 | `npm run check`                                  | typecheck → lint → test → build                                                                                                                          |
-| `node scripts/lighthouse.mjs "<label>" [routes]` | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`                                                                                       |
+| `node scripts/lighthouse.mjs "<label>" [routes]` | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`, measured through `scripts/gzip-proxy.mjs` (production-like compression)              |
 
 ## Layout
 

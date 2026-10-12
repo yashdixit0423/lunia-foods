@@ -1,0 +1,152 @@
+---
+import type { ListingItem } from '@/lib/catalog/queries';
+import DevSeedBadge from './DevSeedBadge.astro';
+import Price from './Price.astro';
+
+interface Props {
+  item: ListingItem;
+  headingLevel?: 'h2' | 'h3';
+  /** First row of a grid can load eagerly. */
+  eager?: boolean;
+}
+const { item, headingLevel: H = 'h3', eager = false } = Astro.props;
+const multiPrice = item.minPricePaise !== item.maxPricePaise;
+---
+
+<article class="card">
+  <a href={`/product/${item.slug}`} class="card-link">
+    <div class="card-well">
+      {item.image ? (
+        <picture>
+          {item.image.avifSrcset && (
+            <source
+              type="image/avif"
+              srcset={item.image.avifSrcset}
+              sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 90vw"
+            />
+          )}
+          {item.image.webpSrcset && (
+            <source
+              type="image/webp"
+              srcset={item.image.webpSrcset}
+              sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 90vw"
+            />
+          )}
+          <img
+            src={item.image.src}
+            width={item.image.width}
+            height={item.image.height}
+            alt={item.image.alt}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </picture>
+      ) : (
+        <div class="card-noimg" aria-hidden="true" />
+      )}
+      {item.variantCount === 0 ? (
+        <span class="card-flag">Coming soon</span>
+      ) : (
+        !item.inStock && <span class="card-flag">Out of stock</span>
+      )}
+    </div>
+    <div class="card-body">
+      {item.devSeed && <DevSeedBadge />}
+      {item.brandName && <p class="card-brand">{item.brandName}</p>}
+      <H class="card-title">{item.name}</H>
+      {item.nameHi && (
+        <p lang="hi" class="deva card-hi">
+          {item.nameHi}
+        </p>
+      )}
+      <Price
+        pricePaise={item.minPricePaise}
+        mrpPaise={multiPrice ? null : item.mrpPaiseAtMin}
+        from={multiPrice}
+      />
+      {item.variantCount > 1 && <p class="card-sizes">{item.variantCount} pack sizes</p>}
+    </div>
+  </a>
+</article>
+
+<style>
+  .card {
+    position: relative;
+  }
+  .card-link {
+    display: grid;
+    gap: 1rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card-well {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--cream);
+    border-radius: var(--radius-ui);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  /* PackShot rule (§3.6): pack images are never cropped. */
+  .card-well img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    transition: transform 400ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card-link:hover .card-well img {
+      transform: scale(1.03);
+    }
+    .card-link:hover .card-title {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+  }
+  .card-noimg {
+    width: 40%;
+    aspect-ratio: 1;
+    border: 1px dashed var(--line);
+    border-radius: 50%;
+  }
+  .card-flag {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 2px;
+  }
+  .card-body {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+  }
+  .card-brand {
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.2;
+    color: var(--green-900);
+  }
+  .card-hi {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--brown);
+  }
+  .card-sizes {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+</style>

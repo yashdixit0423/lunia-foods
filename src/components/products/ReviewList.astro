@@ -1,0 +1,66 @@
+---
+import type { ReviewView } from '@/lib/catalog/queries';
+
+interface Props {
+  reviews: (ReviewView & { productName?: string })[];
+}
+const { reviews } = Astro.props;
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+---
+
+<ul class="reviews">
+  {reviews.map((r) => (
+    <li class="review">
+      <p class="review-stars" aria-label={`Rated ${r.rating} out of 5`}>
+        <span aria-hidden="true">
+          {'★'.repeat(r.rating)}
+          {'☆'.repeat(5 - r.rating)}
+        </span>
+      </p>
+      {r.title && <h3 class="review-title">{r.title}</h3>}
+      <p class="review-body">{r.body}</p>
+      <p class="review-meta">
+        {r.authorName}
+        {r.isVerifiedPurchase && <span class="review-verified"> · Verified purchase</span>}
+        {r.productName && <span> · {r.productName}</span>} · {date(r.createdAt)}
+      </p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .reviews {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .reviews {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+  .review {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+  }
+  .review-stars {
+    color: var(--gold-deep);
+    letter-spacing: 0.1em;
+  }
+  .review-title {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .review-meta {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .review-verified {
+    color: var(--success);
+  }
+</style>

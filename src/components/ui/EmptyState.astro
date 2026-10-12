@@ -1,0 +1,49 @@
+---
+import Decor from './Decor.astro';
+
+interface Props {
+  title: string;
+  body?: string;
+}
+const { title, body } = Astro.props;
+---
+
+<div class="empty" role="status">
+  <Decor slug="lineart-field" class="empty-art" />
+  <h2 class="empty-title">{title}</h2>
+  {body && <p class="empty-body">{body}</p>}
+  <div class="empty-actions">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: clamp(2.5rem, 2rem + 4vw, 5rem) 1rem;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+    background: var(--white);
+  }
+  .empty :global(.empty-art) {
+    width: 120px;
+    opacity: 0.3;
+  }
+  .empty-title {
+    font-size: var(--text-h3);
+    color: var(--green-900);
+  }
+  .empty-body {
+    max-width: 32rem;
+    color: var(--muted);
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+</style>

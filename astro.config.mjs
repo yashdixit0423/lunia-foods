@@ -44,6 +44,14 @@ export default defineConfig({
         access: 'public',
         optional: true,
       }),
+      // Local development only: show draft/unverified catalogue data, clearly labelled.
+      // Ignored unless the site runs on localhost (see src/lib/catalog/preview.ts).
+      CATALOG_PREVIEW: envField.enum({
+        context: 'server',
+        access: 'secret',
+        values: ['off', 'unverified'],
+        default: 'off',
+      }),
     },
   },
 });

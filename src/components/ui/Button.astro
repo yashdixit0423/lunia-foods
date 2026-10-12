@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'on-dark';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'on-dark' | 'outline-on-dark';
 
 type Props = (
   | ({ href: string } & Omit<HTMLAttributes<'a'>, 'href'>)
@@ -79,6 +79,11 @@ const classes = ['btn', `btn-${variant}`, `btn-${size}`, className];
     background: var(--ivory);
     color: var(--green-900);
   }
+  .btn-outline-on-dark {
+    background: transparent;
+    color: var(--ivory);
+    border-color: color-mix(in srgb, var(--ivory) 55%, transparent);
+  }
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover {
       background: var(--green-900);
@@ -92,6 +97,10 @@ const classes = ['btn', `btn-${variant}`, `btn-${size}`, className];
     }
     .btn-on-dark:hover {
       background: var(--cream);
+    }
+    .btn-outline-on-dark:hover {
+      border-color: var(--ivory);
+      background: color-mix(in srgb, var(--ivory) 10%, transparent);
     }
   }
   @media (prefers-reduced-motion: reduce) {

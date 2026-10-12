@@ -1,0 +1,173 @@
+---
+// Keyboard-navigable gallery (§5 Phase 2): thumbnails form a tablist with roving
+// focus; arrow keys / Home / End move between images. Pack shots use contain.
+import type { ResolvedImage } from '@/lib/catalog/images';
+
+interface Props {
+  images: ResolvedImage[];
+  name: string;
+}
+const { images, name } = Astro.props;
+const SIZES = '(min-width: 1024px) 46vw, 92vw';
+---
+
+<product-gallery class="gallery">
+  <div class="gallery-stage">
+    {images.length === 0 ? (
+      <div class="gallery-empty">Image coming soon</div>
+    ) : (
+      images.map((img, i) => (
+        <div
+          class="gallery-panel"
+          id={`gallery-panel-${i}`}
+          role={images.length > 1 ? 'tabpanel' : undefined}
+          aria-labelledby={images.length > 1 ? `gallery-tab-${i}` : undefined}
+          hidden={i !== 0}
+          data-panel
+        >
+          <picture>
+            {img.avifSrcset && <source type="image/avif" srcset={img.avifSrcset} sizes={SIZES} />}
+            {img.webpSrcset && <source type="image/webp" srcset={img.webpSrcset} sizes={SIZES} />}
+            <img
+              src={img.src}
+              width={img.width}
+              height={img.height}
+              alt={img.alt || `${name}, image ${i + 1}`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+              decoding={i === 0 ? 'sync' : 'async'}
+            />
+          </picture>
+        </div>
+      ))
+    )}
+  </div>
+  {images.length > 1 && (
+    <div class="gallery-thumbs" role="tablist" aria-label={`${name} images`}>
+      {images.map((img, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`gallery-tab-${i}`}
+          aria-controls={`gallery-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="gallery-thumb"
+          data-thumb
+        >
+          <img
+            src={img.src}
+            srcset={img.webpSrcset}
+            sizes="72px"
+            alt=""
+            width="72"
+            height="90"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="sr-only">{img.alt || `Image ${i + 1}`}</span>
+        </button>
+      ))}
+    </div>
+  )}
+</product-gallery>
+
+<script>
+  class ProductGallery extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[data-panel]')];
+      const select = (index: number, focus: boolean) => {
+        tabs.forEach((t, i) => {
+          const on = i === index;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          if (on && focus) t.focus();
+        });
+        panels.forEach((p, i) => (p.hidden = i !== index));
+      };
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(i, false));
+        tab.addEventListener('keydown', (e) => {
+          const last = tabs.length - 1;
+          const next =
+            e.key === 'ArrowRight' || e.key === 'ArrowDown'
+              ? i === last
+                ? 0
+                : i + 1
+              : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+                ? i === 0
+                  ? last
+                  : i - 1
+                : e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? last
+                    : null;
+          if (next === null) return;
+          e.preventDefault();
+          select(next, true);
+        });
+      });
+    }
+  }
+  customElements.define('product-gallery', ProductGallery);
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    gap: 1rem;
+  }
+  .gallery-stage {
+    aspect-ratio: 4 / 5;
+    background: var(--cream);
+    border-radius: var(--radius-ui);
+    overflow: hidden;
+  }
+  .gallery-panel,
+  .gallery-panel picture {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+  .gallery-panel[hidden] {
+    display: none;
+  }
+  .gallery-panel img {
+    width: 86%;
+    height: 86%;
+    object-fit: contain;
+  }
+  .gallery-empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+  .gallery-thumbs {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+  }
+  .gallery-thumb {
+    flex: none;
+    width: 72px;
+    height: 90px;
+    padding: 4px;
+    background: var(--cream);
+    border: 1px solid transparent;
+    border-radius: var(--radius-ui);
+    cursor: pointer;
+    transition: border-color 160ms ease;
+  }
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .gallery-thumb[aria-selected='true'] {
+    border-color: var(--green-700);
+  }
+</style>

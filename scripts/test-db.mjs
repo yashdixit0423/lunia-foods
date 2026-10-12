@@ -54,7 +54,8 @@ function runTests(psql) {
 let failed;
 
 if (useSupabase) {
-  for (const f of ['.env', '.env.local']) if (existsSync(f)) process.loadEnvFile(f);
+  // Highest precedence first: loadEnvFile never overrides an already-set variable.
+  for (const f of ['.env.local', '.env']) if (existsSync(f)) process.loadEnvFile(f);
   const url = process.env.SUPABASE_DB_URL;
   if (!url) {
     console.error('SUPABASE_DB_URL is not set (run `supabase start` and see .env.local).');

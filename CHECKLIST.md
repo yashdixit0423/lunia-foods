@@ -24,9 +24,20 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ✅ Hindi lines in Noto Sans Devanagari (hero caption, featured, Our Story)
 - ✅ Migration `0002_content`: settings, enquiries, newsletter, policy pages, recipes. 22 SQL assertions
 - ✅ E2E: overflow at 360/390/768/1024/1440, CTA in first viewport, LCP = hero AVIF, CLS < 0.05, keyboard reach, axe (0 serious), forms
-- ⚠️ Lighthouse mobile LCP: home 2.4 s ✅. Our Story 2.5 s sits on the target, not under it → Phase 6
+- ✅ Lighthouse mobile LCP ≤ 2.2 s on every page once measured with production-like compression (Phase 2 re-run). The earlier 2.5 s for Our Story was an artefact of uncompressed preview HTML
 
-## Phase 2: Catalogue ⬜
+## Phase 2: Catalogue ✅
+
+- ✅ Migration `0003_catalog`: brands, categories, products, variants, images, inventory, `variant_availability` (derived, capped), `search_catalog`/`category_cards` RPCs, reviews, RLS, trigram index. The DB enforces **published ⇒ data_verified**. 30 SQL assertions
+- ✅ `seed.sql` labelled DEV SEED — NOT LIVE: Bhoramdev 1 kg/5 kg (draft, placeholder ₹100/₹500, GST 0), Sooji/Maida/Poha drafts with no prices
+- ✅ `/shop`: search, category, price range, in-stock, sort, pagination (12/page), all in the URL; works without JS; empty/error states; search pages noindex
+- ✅ `/category/[slug]` (+ inactive → "coming soon", noindex)
+- ✅ `/product/[slug]`: keyboard gallery, variant radios, qty stepper (min/max), stock, Add to bag (cart store), Buy now → /checkout (Phase 3), details only if supplied, related products, Product + Breadcrumb JSON-LD matching visible data
+- ✅ Header search with debounced suggestions (≤5), combobox keyboard support
+- ✅ Homepage: category grid (live counts) + featured product wired to DB; approved-reviews section (hidden until real reviews)
+- ✅ Local preview mode `CATALOG_PREVIEW=unverified` (localhost only) shows DEV SEED drafts, clearly labelled and not purchasable
+- ✅ JS: product page ≈ 9 KB raw / ~4 KB gz (budget 40 KB). Storefront uses vanilla custom elements; React is reserved for checkout and admin
+- ✅ Lighthouse mobile (compressed): Perf 99–100, LCP 1.7–2.2 s, A11y/BP/SEO 100 on catalogue pages
 
 ## Phase 3: Cart, checkout, payments ⬜
 

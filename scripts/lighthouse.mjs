@@ -9,9 +9,13 @@ import path from 'node:path';
 const [label = 'run', ...paths] = process.argv.slice(2);
 const routes = paths.length ? paths : ['/'];
 const PORT = 4331;
+const PROXY_PORT = 4334; // compression in front of `astro preview`, like a real host
 const out = mkdtempSync(path.join(process.env.TMPDIR ?? tmpdir(), 'lh-'));
 
 const server = spawn('npx', ['astro', 'preview', '--port', String(PORT), '--ignore-lock'], {
+  stdio: 'ignore',
+});
+const proxy = spawn('node', ['scripts/gzip-proxy.mjs', String(PROXY_PORT), String(PORT)], {
   stdio: 'ignore',
 });
 await new Promise((r) => setTimeout(r, 3000));
@@ -23,7 +27,7 @@ try {
       const file = path.join(out, `${preset}.json`);
       const args = [
         'lighthouse',
-        `http://localhost:${PORT}${route}`,
+        `http://localhost:${PROXY_PORT}${route}`,
         '--quiet',
         '--output=json',
         `--output-path=${file}`,
@@ -48,6 +52,7 @@ try {
   }
 } finally {
   server.kill();
+  proxy.kill();
   rmSync(out, { recursive: true, force: true });
 }
 

@@ -1,0 +1,38 @@
+---
+// Shown on every unverified (DEV SEED) catalogue item in local preview mode.
+interface Props {
+  block?: boolean;
+}
+const { block = false } = Astro.props;
+---
+
+{block ? (
+  <div class="devseed-banner" role="note">
+    <strong>DEV SEED — NOT LIVE.</strong> Unverified placeholder data shown in local preview only.
+    Prices, stock and details are not real and this item is not visible on the public site.
+  </div>
+) : (
+  <span class="devseed-badge">DEV SEED — NOT LIVE</span>
+)}
+
+<style>
+  .devseed-badge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    background: #fff3cd;
+    color: #6b4a00;
+    border: 1px dashed #b38600;
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .devseed-banner {
+    padding: 0.875rem 1rem;
+    background: #fff3cd;
+    color: #4d3600;
+    border: 1px dashed #b38600;
+    border-radius: var(--radius-ui);
+    font-size: 0.9375rem;
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+interface Props {
+  page: number;
+  pageCount: number;
+  /** Builds the URL for a page number, preserving the current filters. */
+  hrefFor: (page: number) => string;
+}
+const { page, pageCount, hrefFor } = Astro.props;
+const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter(
+  (p) => p === 1 || p === pageCount || Math.abs(p - page) <= 1,
+);
+---
+
+{pageCount > 1 && (
+  <nav aria-label="Pagination" class="pager">
+    {page > 1 ? (
+      <a href={hrefFor(page - 1)} rel="prev">
+        Previous
+      </a>
+    ) : (
+      <span aria-disabled="true">Previous</span>
+    )}
+    <ol>
+      {pages.map((p, i) => (
+        <>
+          {i > 0 && p - (pages[i - 1] ?? p) > 1 && <li aria-hidden="true">…</li>}
+          <li>
+            {p === page ? (
+              <span aria-current="page">{p}</span>
+            ) : (
+              <a href={hrefFor(p)} aria-label={`Page ${p}`}>
+                {p}
+              </a>
+            )}
+          </li>
+        </>
+      ))}
+    </ol>
+    {page < pageCount ? (
+      <a href={hrefFor(page + 1)} rel="next">
+        Next
+      </a>
+    ) : (
+      <span aria-disabled="true">Next</span>
+    )}
+  </nav>
+)}
+
+<style>
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 3rem;
+    font-size: 0.9375rem;
+  }
+  .pager ol {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .pager a,
+  .pager span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border-radius: var(--radius-ui);
+    text-decoration: none;
+  }
+  .pager a {
+    color: var(--green-700);
+  }
+  .pager [aria-current='page'] {
+    background: var(--green-700);
+    color: var(--ivory);
+    font-weight: 600;
+  }
+  .pager [aria-disabled='true'] {
+    color: var(--muted);
+    opacity: 0.6;
+  }
+</style>

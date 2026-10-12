@@ -25,9 +25,16 @@ const path = Astro.url.pathname;
     </nav>
 
     <div class="header-actions">
-      <a href="/shop#search" class="icon-btn hide-mobile" aria-label="Search products">
+      <button
+        type="button"
+        class="icon-btn hide-mobile"
+        aria-label="Search products"
+        aria-expanded="false"
+        aria-controls="site-search"
+        data-search-toggle
+      >
         <Icon name="search" />
-      </a>
+      </button>
       <a href="/account" class="icon-btn hide-mobile" aria-label="Your account">
         <Icon name="user" />
       </a>
@@ -48,6 +55,43 @@ const path = Astro.url.pathname;
     </div>
   </div>
 </header>
+
+<site-search id="site-search" class="search-panel" hidden>
+  <form action="/shop" method="get" role="search" class="container-x search-form">
+    <label for="site-q" class="sr-only">
+      Search products
+    </label>
+    <div class="search-box">
+      <Icon name="search" size={18} class="search-icon" />
+      <input
+        id="site-q"
+        name="q"
+        type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="site-q-list"
+        autocomplete="off"
+        maxlength="80"
+        placeholder="Search for atta, flour…"
+        class="search-input"
+        data-search-input
+      />
+      <button type="submit" class="search-submit">
+        Search
+      </button>
+    </div>
+    <div
+      id="site-q-list"
+      role="listbox"
+      aria-label="Suggestions"
+      class="search-list"
+      hidden
+      data-search-list
+    ></div>
+    <p class="sr-only" role="status" aria-live="polite" data-search-status></p>
+  </form>
+</site-search>
 
 <dialog id="mobile-nav" class="drawer" aria-label="Menu" data-nav-drawer>
   <div class="drawer-head">
@@ -87,6 +131,158 @@ const path = Astro.url.pathname;
 </dialog>
 
 <script>
+  import { getCart, onCartChange } from '@/lib/cart/store';
+
+  // Bag count from the client cart (quantities only; prices are never stored client-side).
+  const badge = document.querySelector<HTMLElement>('[data-cart-count]');
+  const bagLink = document.querySelector<HTMLAnchorElement>('[data-cart-link]');
+  const renderCount = () => {
+    const n = getCart().count();
+    if (badge) {
+      badge.textContent = n > 99 ? '99+' : String(n);
+      badge.hidden = n === 0;
+    }
+    bagLink?.setAttribute(
+      'aria-label',
+      n ? `Shopping bag, ${n} item${n === 1 ? '' : 's'}` : 'Shopping bag',
+    );
+  };
+  renderCount();
+  onCartChange(renderCount);
+
+  // Header search with debounced suggestions (combobox pattern).
+  class SiteSearch extends HTMLElement {
+    connectedCallback() {
+      const toggle = document.querySelector<HTMLButtonElement>('[data-search-toggle]');
+      const input = this.querySelector<HTMLInputElement>('[data-search-input]');
+      const list = this.querySelector<HTMLDivElement>('[data-search-list]');
+      const status = this.querySelector<HTMLElement>('[data-search-status]');
+      if (!toggle || !input || !list) return;
+      let timer: number | undefined;
+      let controller: AbortController | undefined;
+      let active = -1;
+
+      const options = () => [...list.querySelectorAll<HTMLDivElement>('[role="option"]')];
+      const setActive = (i: number) => {
+        const opts = options();
+        active = opts.length ? (i + opts.length) % opts.length : -1;
+        opts.forEach((o, idx) => o.setAttribute('aria-selected', String(idx === active)));
+        if (active >= 0) input.setAttribute('aria-activedescendant', opts[active]?.id ?? '');
+        else input.removeAttribute('aria-activedescendant');
+      };
+      const closeList = () => {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        setActive(-1);
+      };
+      const open = () => {
+        this.hidden = false;
+        toggle.setAttribute('aria-expanded', 'true');
+        input.focus();
+      };
+      const close = (restoreFocus: boolean) => {
+        this.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        closeList();
+        if (restoreFocus) toggle.focus();
+      };
+
+      toggle.addEventListener('click', () => (this.hidden ? open() : close(true)));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !this.hidden) close(true);
+      });
+      document.addEventListener('click', (e) => {
+        const t = e.target as Node;
+        if (!this.hidden && !this.contains(t) && !toggle.contains(t)) close(false);
+      });
+
+      const render = (
+        items: {
+          slug: string;
+          name: string;
+          brand: string | null;
+          price: string | null;
+          from: boolean;
+          devSeed: boolean;
+        }[],
+      ) => {
+        list.replaceChildren();
+        items.forEach((item, i) => {
+          const li = document.createElement('div');
+          li.id = `site-q-opt-${i}`;
+          li.setAttribute('role', 'option');
+          li.setAttribute('aria-selected', 'false');
+          li.className = 'search-option';
+          const a = document.createElement('a');
+          a.href = `/product/${item.slug}`;
+          a.tabIndex = -1;
+          const name = document.createElement('span');
+          name.className = 'search-option-name';
+          name.textContent = item.name;
+          const meta = document.createElement('span');
+          meta.className = 'search-option-meta';
+          meta.textContent = [
+            item.brand,
+            item.price && (item.from ? `from ${item.price}` : item.price),
+            item.devSeed && 'DEV SEED',
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          a.append(name, meta);
+          li.append(a);
+          li.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
+          li.addEventListener('click', () => (window.location.href = a.href));
+          list.append(li);
+        });
+        const has = items.length > 0;
+        list.hidden = !has;
+        input.setAttribute('aria-expanded', String(has));
+        setActive(-1);
+        if (status)
+          status.textContent = has
+            ? `${items.length} suggestion${items.length === 1 ? '' : 's'}`
+            : 'No suggestions';
+      };
+
+      input.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        const q = input.value.trim();
+        if (q.length < 2) {
+          closeList();
+          return;
+        }
+        timer = window.setTimeout(async () => {
+          controller?.abort();
+          controller = new AbortController();
+          try {
+            const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
+              signal: controller.signal,
+            });
+            const data = (await res.json()) as { items?: Parameters<typeof render>[0] };
+            render(data.items ?? []);
+          } catch (err) {
+            if ((err as Error).name !== 'AbortError') closeList();
+          }
+        }, 200);
+      });
+      input.addEventListener('keydown', (e) => {
+        if (list.hidden) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setActive(active + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setActive(active - 1);
+        } else if (e.key === 'Enter' && active >= 0) {
+          e.preventDefault();
+          const link = options()[active]?.querySelector('a');
+          if (link) window.location.href = link.href;
+        }
+      });
+    }
+  }
+  customElements.define('site-search', SiteSearch);
+
   // Sticky header state via a sentinel (no scroll listeners).
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (header) {
@@ -260,6 +456,94 @@ const path = Astro.url.pathname;
     .header-row {
       grid-template-columns: 1fr auto;
     }
+  }
+
+  /* Header search panel */
+  .search-panel {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 39;
+    display: block;
+    background: var(--ivory);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 32px -24px rgb(23 58 38 / 0.35);
+  }
+  .search-panel[hidden] {
+    display: none;
+  }
+  .search-form {
+    position: relative;
+    padding-block: 1rem;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.875rem;
+    background: var(--white);
+    border: 1px solid #cdbfa6;
+    border-radius: var(--radius-input);
+  }
+  .search-box:focus-within {
+    border-color: var(--green-700);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green-700) 22%, transparent);
+  }
+  .search-box :global(.search-icon) {
+    color: var(--muted);
+    flex: none;
+  }
+  .search-input {
+    flex: 1;
+    min-height: 48px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 1rem;
+  }
+  .search-input:focus {
+    outline: none;
+  }
+  .search-submit {
+    min-height: 48px;
+    padding: 0 1.25rem;
+    background: var(--green-700);
+    color: var(--ivory);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .search-list {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    top: calc(100% - 0.5rem);
+    max-width: 640px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+    box-shadow: var(--shadow-overlay);
+    overflow: hidden;
+  }
+  .search-list :global(.search-option a) {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .search-list :global(.search-option[aria-selected='true']) {
+    background: var(--cream);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .search-list :global(.search-option:hover) {
+      background: var(--cream);
+    }
+  }
+  .search-list :global(.search-option-name) {
+    font-weight: 600;
+  }
+  .search-list :global(.search-option-meta) {
+    font-size: var(--text-small);
+    color: var(--muted);
   }
 
   /* Drawer */

@@ -5,6 +5,9 @@ const PORT = 4330;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Published, verified fixture products in the LOCAL Supabase (refuses remote projects).
+  globalSetup: './tests/e2e/global-setup.ts',
+  globalTeardown: './tests/e2e/global-teardown.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -22,7 +25,7 @@ export default defineConfig({
     command: `npm run build && npm run preview -- --port ${PORT} --ignore-lock`,
     port: PORT,
     // Astro's CSRF origin check compares against `site`, so build for this origin.
-    env: { PUBLIC_SITE_URL: `http://localhost:${PORT}` },
+    env: { PUBLIC_SITE_URL: `http://localhost:${PORT}`, CATALOG_PREVIEW: 'off' },
     reuseExistingServer: false,
     timeout: 120_000,
   },

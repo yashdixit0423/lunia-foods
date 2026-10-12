@@ -2,7 +2,9 @@
 
 Recorded with `node scripts/lighthouse.mjs "<label>" [routes…]` against the production
 build (`npm run build`, served by `astro preview`) on the developer machine — local
-loopback, Lighthouse's simulated throttling. Not a field measurement and not a
+loopback, Lighthouse's simulated throttling. From "Phase 2 (compressed)" onwards, runs go through
+`scripts/gzip-proxy.mjs`: `astro preview` sends uncompressed HTML (~74 KB vs ~15 KB gzipped) while
+every production host compresses, so earlier rows are pessimistic. Not a field measurement and not a
 deployed-site measurement.
 
 Targets (PLAN.md §6): Performance ≥ 90 mobile, LCP < 2.5 s (simulated 4G), CLS < 0.05,
@@ -58,3 +60,46 @@ Notes on the baseline:
 | /contact          | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 132 KiB |
 | /policies/privacy | mobile  | 100  | 100  | 100            | 66  | 1.6 s | 0   | Total size was 128 KiB |
 | /policies/privacy | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 128 KiB |
+
+### Phase 2 (catalogue; E2E fixture product) — 2026-10-12
+
+| Route                    | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ------------------------ | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /shop                    | mobile  | 97   | 99   | 100            | 100 | 2.6 s | 0   | Total size was 283 KiB |
+| /shop                    | desktop | 100  | 99   | 100            | 100 | 0.5 s | 0   | Total size was 252 KiB |
+| /product/e2e-test-atta   | mobile  | 89   | 100  | 100            | 100 | 3.7 s | 0   | Total size was 468 KiB |
+| /product/e2e-test-atta   | desktop | 100  | 100  | 100            | 100 | 0.6 s | 0   | Total size was 463 KiB |
+| /category/e2e-test-flour | mobile  | 97   | 98   | 100            | 100 | 2.5 s | 0   | Total size was 279 KiB |
+| /category/e2e-test-flour | desktop | 100  | 98   | 100            | 100 | 0.5 s | 0   | Total size was 248 KiB |
+| /                        | mobile  | 95   | 100  | 100            | 100 | 2.7 s | 0   | Total size was 417 KiB |
+| /                        | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 436 KiB |
+
+### Phase 2 after fixes (thumb srcset, no Devanagari font for ₹, heading order) — 2026-10-12
+
+| Route                    | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ------------------------ | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /product/e2e-test-atta   | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 332 KiB |
+| /product/e2e-test-atta   | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 326 KiB |
+| /shop                    | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 230 KiB |
+| /shop                    | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 199 KiB |
+| /category/e2e-test-flour | mobile  | 99   | 100  | 100            | 100 | 2.2 s | 0   | Total size was 226 KiB |
+| /category/e2e-test-flour | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 195 KiB |
+| /                        | mobile  | 95   | 100  | 100            | 100 | 2.7 s | 0   | Total size was 417 KiB |
+| /                        | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 436 KiB |
+
+### Phase 2 (compressed) — 2026-10-12
+
+| Route                    | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ------------------------ | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                        | mobile  | 99   | 100  | 100            | 100 | 2.0 s | 0   | Total size was 352 KiB |
+| /                        | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 372 KiB |
+| /our-story               | mobile  | 99   | 100  | 100            | 100 | 2.2 s | 0   | Total size was 218 KiB |
+| /our-story               | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 218 KiB |
+| /shop                    | mobile  | 99   | 100  | 100            | 100 | 2.0 s | 0   | Total size was 183 KiB |
+| /shop                    | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 152 KiB |
+| /product/e2e-test-atta   | mobile  | 99   | 100  | 100            | 100 | 2.0 s | 0   | Total size was 275 KiB |
+| /product/e2e-test-atta   | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 270 KiB |
+| /category/e2e-test-flour | mobile  | 99   | 100  | 100            | 100 | 2.0 s | 0   | Total size was 182 KiB |
+| /category/e2e-test-flour | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 151 KiB |
+| /contact                 | mobile  | 100  | 100  | 100            | 100 | 1.7 s | 0   | Total size was 100 KiB |
+| /contact                 | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 100 KiB |

@@ -1,0 +1,383 @@
+---
+// Variant selector + quantity stepper + Add to bag (§3.6). Server renders every
+// variant's price/stock; the custom element only toggles and talks to the cart.
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { VariantDetail } from '@/lib/catalog/queries';
+import Price from './Price.astro';
+
+interface Props {
+  productName: string;
+  variants: VariantDetail[];
+  /** Unverified products (preview only) can be browsed but never bought. */
+  purchasable: boolean;
+  /** Compact layout for the homepage featured panel. */
+  tone?: 'default' | 'on-dark';
+  idPrefix?: string;
+}
+const { productName, variants, purchasable, tone = 'default', idPrefix = 'pp' } = Astro.props;
+const initial = variants.find((v) => v.inStock) ?? variants[0];
+---
+
+{variants.length === 0 ? (
+  <p class="pp-none">Pack sizes and prices will be listed here once confirmed.</p>
+) : (
+  <product-purchase
+    class:list={['pp', tone === 'on-dark' && 'pp-on-dark']}
+    data-purchasable={String(purchasable)}
+    data-name={productName}
+  >
+    <fieldset class="pp-variants">
+      <legend class="pp-legend">Pack size</legend>
+      <div class="pp-options">
+        {variants.map((v) => (
+          <label class="pp-option">
+            <input
+              type="radio"
+              name={`${idPrefix}-variant`}
+              value={v.id}
+              checked={v.id === initial?.id}
+              data-in-stock={String(v.inStock)}
+              data-min={v.minQty}
+              data-max={Math.max(v.minQty, Math.min(v.maxQty, v.maxOrderable))}
+            />
+            <span class="pp-option-label">{v.label}</span>
+            {!v.inStock && <span class="pp-option-oos">Out of stock</span>}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    {variants.map((v) => (
+      <div class="pp-panel" data-variant-panel={v.id} hidden={v.id !== initial?.id}>
+        <Price pricePaise={v.pricePaise} mrpPaise={v.mrpPaise} size="lg" />
+        <p class="pp-tax">Inclusive of all taxes</p>
+        <p class:list={['pp-stock', v.inStock ? (v.lowStock ? 'is-low' : 'is-in') : 'is-out']}>
+          {v.inStock ? (v.lowStock ? 'Only a few left' : 'In stock') : 'Out of stock'}
+        </p>
+        <p class="pp-sku">SKU {v.sku}</p>
+      </div>
+    ))}
+
+    <div class="pp-actions">
+      <div class="pp-qty" role="group" aria-label="Quantity">
+        <button type="button" class="pp-qty-btn" aria-label="Decrease quantity" data-dec>
+          −
+        </button>
+        <input
+          type="number"
+          inputmode="numeric"
+          class="pp-qty-input tabular"
+          id={`${idPrefix}-qty`}
+          aria-label="Quantity"
+          value={initial?.minQty ?? 1}
+          min={initial?.minQty ?? 1}
+          max={
+            initial ? Math.max(initial.minQty, Math.min(initial.maxQty, initial.maxOrderable)) : 1
+          }
+          data-qty
+        />
+        <button type="button" class="pp-qty-btn" aria-label="Increase quantity" data-inc>
+          +
+        </button>
+      </div>
+      <Button
+        type="button"
+        size="lg"
+        variant={tone === 'on-dark' ? 'on-dark' : 'primary'}
+        data-add
+        class="pp-add"
+      >
+        <Icon name="bag" size={18} /> Add to bag
+      </Button>
+      <Button
+        type="button"
+        size="lg"
+        variant={tone === 'on-dark' ? 'outline-on-dark' : 'secondary'}
+        data-buy
+        class="pp-buy"
+      >
+        Buy now
+      </Button>
+    </div>
+    <p class="pp-status" role="status" aria-live="polite" data-status></p>
+    {!purchasable && (
+      <p class="pp-note">Unverified preview data — this item cannot be purchased.</p>
+    )}
+    <noscript>
+      <p class="pp-note">
+        Adding to your bag needs JavaScript. You can also <a href="/contact">contact us</a> to
+        order.
+      </p>
+    </noscript>
+  </product-purchase>
+)}
+
+<script>
+  import { getCart } from '@/lib/cart/store';
+
+  class ProductPurchase extends HTMLElement {
+    connectedCallback() {
+      const purchasable = this.dataset.purchasable === 'true';
+      const radios = [...this.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+      const panels = [...this.querySelectorAll<HTMLElement>('[data-variant-panel]')];
+      const qty = this.querySelector<HTMLInputElement>('[data-qty]');
+      const add = this.querySelector<HTMLButtonElement>('[data-add]');
+      const buy = this.querySelector<HTMLButtonElement>('[data-buy]');
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      const dec = this.querySelector<HTMLButtonElement>('[data-dec]');
+      const inc = this.querySelector<HTMLButtonElement>('[data-inc]');
+      if (!qty || !add || !buy || !dec || !inc) return;
+
+      const selected = () => radios.find((r) => r.checked) ?? radios[0];
+      const bounds = () => {
+        const r = selected();
+        return { min: Number(r?.dataset.min ?? 1), max: Number(r?.dataset.max ?? 1) };
+      };
+      const clamp = (n: number) => {
+        const { min, max } = bounds();
+        return Math.min(Math.max(Number.isFinite(n) ? Math.floor(n) : min, min), max);
+      };
+      const sync = () => {
+        const r = selected();
+        const inStock = r?.dataset.inStock === 'true';
+        panels.forEach((p) => (p.hidden = p.dataset.variantPanel !== r?.value));
+        const { min, max } = bounds();
+        qty.min = String(min);
+        qty.max = String(max);
+        qty.value = String(clamp(Number(qty.value)));
+        const canBuy = purchasable && inStock;
+        for (const btn of [add, buy]) {
+          btn.disabled = !canBuy;
+          btn.setAttribute('aria-disabled', String(!canBuy));
+        }
+        dec.disabled = Number(qty.value) <= min;
+        inc.disabled = Number(qty.value) >= max;
+        if (status) status.textContent = '';
+      };
+
+      radios.forEach((r) => r.addEventListener('change', sync));
+      qty.addEventListener('change', () => {
+        qty.value = String(clamp(Number(qty.value)));
+        sync();
+      });
+      dec.addEventListener('click', () => {
+        qty.value = String(clamp(Number(qty.value) - 1));
+        sync();
+      });
+      inc.addEventListener('click', () => {
+        qty.value = String(clamp(Number(qty.value) + 1));
+        sync();
+      });
+
+      const addToCart = () => {
+        const r = selected();
+        if (!r || add.disabled) return false;
+        getCart().add(r.value, clamp(Number(qty.value)), bounds().max);
+        return true;
+      };
+      add.addEventListener('click', () => {
+        if (!addToCart() || !status) return;
+        const label =
+          selected()?.closest('label')?.querySelector('.pp-option-label')?.textContent ?? '';
+        status.textContent = `${this.dataset.name ?? 'Item'} (${label}) added to your bag. `;
+        const link = document.createElement('a');
+        link.href = '/cart';
+        link.textContent = 'View bag';
+        status.append(link);
+      });
+      buy.addEventListener('click', () => {
+        if (addToCart()) window.location.href = '/checkout';
+      });
+      sync();
+    }
+  }
+  customElements.define('product-purchase', ProductPurchase);
+</script>
+
+<style>
+  .pp {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .pp-variants {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .pp-legend {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.625rem;
+  }
+  .pp-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pp-option {
+    position: relative;
+    display: inline-grid;
+    justify-items: center;
+    min-width: 88px;
+    min-height: 48px;
+    padding: 0.625rem 1rem;
+    border: 1px solid #cdbfa6;
+    border-radius: var(--radius-ui);
+    background: var(--white);
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+  .pp-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .pp-option:has(input:checked) {
+    border-color: var(--green-700);
+    background: color-mix(in srgb, var(--green-700) 7%, var(--white));
+    box-shadow: inset 0 0 0 1px var(--green-700);
+  }
+  .pp-option:has(input:focus-visible) {
+    outline: 2px solid var(--green-700);
+    outline-offset: 2px;
+  }
+  .pp-option-label {
+    font-weight: 600;
+  }
+  .pp-option-oos {
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+  .pp-panel {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .pp-panel[hidden] {
+    display: none;
+  }
+  .pp-tax,
+  .pp-sku {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .pp-stock {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+  }
+  .pp-stock.is-in {
+    color: var(--success);
+  }
+  .pp-stock.is-low {
+    color: var(--gold-deep);
+  }
+  .pp-stock.is-out {
+    color: var(--danger);
+  }
+  .pp-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+  }
+  .pp-actions :global(.pp-buy) {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 560px) {
+    .pp-actions {
+      grid-template-columns: auto 1fr 1fr;
+    }
+    .pp-actions :global(.pp-buy) {
+      grid-column: auto;
+    }
+  }
+  .pp-qty {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid #cdbfa6;
+    border-radius: var(--radius-ui);
+    background: var(--white);
+  }
+  .pp-qty-btn {
+    width: 44px;
+    font-size: 1.25rem;
+    color: var(--green-900);
+    cursor: pointer;
+  }
+  .pp-qty-btn:disabled {
+    color: #b9b3a6;
+    cursor: not-allowed;
+  }
+  .pp-qty-input {
+    color: var(--ink);
+    width: 3rem;
+    text-align: center;
+    border: 0;
+    border-inline: 1px solid var(--line);
+    font: inherit;
+    font-weight: 600;
+    background: transparent;
+    -moz-appearance: textfield;
+  }
+  .pp-qty-input::-webkit-inner-spin-button,
+  .pp-qty-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .pp-status {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--success);
+    min-height: 1.5em;
+  }
+  .pp-status :global(a) {
+    color: var(--green-700);
+    text-underline-offset: 3px;
+  }
+  .pp-note,
+  .pp-none {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .pp-on-dark .pp-legend,
+  .pp-on-dark :global(.price-now) {
+    color: var(--ivory);
+  }
+  .pp-on-dark .pp-tax,
+  .pp-on-dark .pp-sku,
+  .pp-on-dark .pp-note,
+  .pp-on-dark :global(.price-mrp) {
+    color: color-mix(in srgb, var(--ivory) 78%, transparent);
+  }
+  .pp-on-dark .pp-option {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+    color: var(--ivory);
+  }
+  .pp-on-dark .pp-option:has(input:checked) {
+    background: color-mix(in srgb, var(--ivory) 12%, transparent);
+    border-color: var(--gold);
+    box-shadow: inset 0 0 0 1px var(--gold);
+  }
+  .pp-on-dark .pp-option-oos {
+    color: color-mix(in srgb, var(--ivory) 70%, transparent);
+  }
+  .pp-on-dark .pp-stock.is-in {
+    color: #9fd3ae;
+  }
+  .pp-on-dark .pp-stock.is-out {
+    color: #f3b2a6;
+  }
+  .pp-on-dark .pp-stock.is-low {
+    color: var(--gold);
+  }
+  .pp-on-dark .pp-status {
+    color: #9fd3ae;
+  }
+  .pp-on-dark .pp-status :global(a) {
+    color: var(--ivory);
+  }
+</style>

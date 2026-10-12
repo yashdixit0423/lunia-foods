@@ -1,0 +1,180 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Button from '@/components/ui/Button.astro';
+import DevSeedBadge from '@/components/products/DevSeedBadge.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Eyebrow from '@/components/ui/Eyebrow.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import { isCatalogPreview } from '@/lib/catalog/preview';
+import { getCategory, searchCatalog } from '@/lib/catalog/queries';
+import { absoluteUrl, breadcrumbJsonLd } from '@/lib/seo';
+
+const preview = isCatalogPreview(Astro.site, Astro.url);
+const slug = Astro.params.slug ?? '';
+const category = await getCategory(slug, preview);
+if (!category) return Astro.rewrite('/404');
+
+const pageNum = Number(Astro.url.searchParams.get('page'));
+const page = Number.isInteger(pageNum) && pageNum > 1 ? pageNum : 1;
+const result = category.isActive
+  ? await searchCatalog({ category: category.slug, page }, preview)
+  : null;
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Shop', href: '/shop' },
+  { label: category.name },
+];
+---
+
+<BaseLayout
+  title={category.name}
+  description={category.description ?? `${category.name} from Lunia Foods.`}
+  canonicalPath={`/category/${category.slug}`}
+  noindex={!category.isActive || page > 1}
+  jsonLdExtra={
+    category.isActive
+      ? [
+          breadcrumbJsonLd(
+            crumbs.map((c) => ({
+              name: c.label,
+              url: absoluteUrl(c.href ?? `/category/${category.slug}`, Astro.site),
+            })),
+          ),
+        ]
+      : []
+  }
+>
+  <header class="cat-hero">
+    <div class="container-x cat-hero-grid">
+      <div class="cat-hero-copy">
+        <Breadcrumbs items={crumbs} />
+        <Eyebrow>{category.isActive ? 'Category' : 'Coming soon'}</Eyebrow>
+        <h1 class="cat-title">{category.name}</h1>
+        {category.description && <p class="cat-desc">{category.description}</p>}
+        {preview && <DevSeedBadge block />}
+      </div>
+      {category.image && (
+        <div class="cat-hero-media">
+          <picture>
+            {category.image.avifSrcset && (
+              <source
+                type="image/avif"
+                srcset={category.image.avifSrcset}
+                sizes="(min-width: 900px) 30vw, 60vw"
+              />
+            )}
+            {category.image.webpSrcset && (
+              <source
+                type="image/webp"
+                srcset={category.image.webpSrcset}
+                sizes="(min-width: 900px) 30vw, 60vw"
+              />
+            )}
+            <img
+              src={category.image.src}
+              alt={category.image.alt}
+              width={category.image.width}
+              height={category.image.height}
+              fetchpriority="high"
+            />
+          </picture>
+        </div>
+      )}
+    </div>
+  </header>
+
+  <section class="container-x section-y" aria-label={`${category.name} products`}>
+    {!category.isActive ? (
+      <EmptyState
+        title={`${category.name} is coming soon`}
+        body="We're preparing this part of our range. Products will appear here once they're ready to order."
+      >
+        <Button href="/shop">Shop available products</Button>
+        <Button href="/contact" variant="secondary">
+          Ask us about it
+        </Button>
+      </EmptyState>
+    ) : !result?.ok ? (
+      <EmptyState
+        title="We couldn't load products right now"
+        body="Please refresh the page in a moment."
+      />
+    ) : result.total === 0 ? (
+      <EmptyState
+        title="Products coming soon"
+        body="Items in this category will be listed as soon as their details and prices are confirmed."
+      >
+        <Button href="/contact">Contact us</Button>
+      </EmptyState>
+    ) : (
+      <>
+        <ul class="product-grid">
+          {result.items.map((item, i) => (
+            <li>
+              <ProductCard item={item} eager={i < 2} headingLevel="h2" />
+            </li>
+          ))}
+        </ul>
+        <Pagination
+          page={result.page}
+          pageCount={result.pageCount}
+          hrefFor={(p) =>
+            p === 1 ? `/category/${category.slug}` : `/category/${category.slug}?page=${p}`
+          }
+        />
+      </>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .cat-hero {
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+  }
+  .cat-hero-grid {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1.5rem clamp(2rem, 1.5rem + 3vw, 4rem);
+    align-items: end;
+  }
+  .cat-hero-copy {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .cat-title {
+    font-size: var(--text-display);
+    line-height: 1.04;
+    color: var(--green-900);
+  }
+  .cat-desc {
+    max-width: 36rem;
+    color: var(--muted);
+    font-size: 1.0625rem;
+  }
+  .cat-hero-media {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .cat-hero-grid {
+      grid-template-columns: 1fr auto;
+    }
+    .cat-hero-media {
+      display: block;
+      width: clamp(200px, 22vw, 300px);
+    }
+    .cat-hero-media img {
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-ui);
+    }
+  }
+  .product-grid {
+    display: grid;
+    gap: 2.5rem 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+</style>
