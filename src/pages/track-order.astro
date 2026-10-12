@@ -1,0 +1,124 @@
+---
+// Track an order with reference + the email or phone used at checkout.
+// Rate-limited in the database; never reveals the delivery address or email.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import FormField from '@/components/forms/FormField.astro';
+import OrderDetails from '@/components/orders/OrderDetails.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import StatusCard from '@/components/orders/StatusCard.astro';
+import { orderHeadline, type OrderView } from '@/lib/orders';
+import { getAnonServerClient } from '@/lib/supabase/server-anon';
+
+let reference = '';
+let contact = '';
+let order: OrderView | null = null;
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  reference = String(form.get('reference') ?? '')
+    .trim()
+    .toUpperCase()
+    .slice(0, 20);
+  contact = String(form.get('contact') ?? '')
+    .trim()
+    .slice(0, 254);
+  if (!/^LF-\d{4}-[A-Z0-9]{6}$/.test(reference))
+    error = 'Enter the order reference exactly as shown, e.g. LF-2610-AB12CD.';
+  else if (!contact) error = 'Enter the email address or mobile number used at checkout.';
+  else {
+    const supabase = getAnonServerClient();
+    const { data } = supabase
+      ? await supabase.rpc('lookup_order', {
+          p_reference: reference,
+          p_contact: contact,
+          p_ip: Astro.clientAddress ?? '',
+        })
+      : { data: null };
+    const result = data as { ok: boolean; error?: string; order?: OrderView } | null;
+    if (result?.ok && result.order) order = result.order;
+    else if (result?.error === 'rate_limited')
+      error = 'Too many attempts. Please wait a few minutes and try again.';
+    else
+      error =
+        "We couldn't find an order with those details. Check the reference and the email or phone you used.";
+  }
+}
+---
+
+<BaseLayout
+  title="Track your order"
+  description="Check the status of your Lunia Foods order."
+  noindex
+>
+  <PageHeader
+    eyebrow="Orders"
+    title="Track your order"
+    intro="Enter your order reference and the email or mobile number you used at checkout."
+  />
+  <section class="container-x section-y track">
+    <form method="post" class="track-form">
+      {error && (
+        <p class="form-status" data-tone="error" role="alert">
+          {error}
+        </p>
+      )}
+      <FormField
+        id="track-reference"
+        name="reference"
+        label="Order reference"
+        hint="Starts with LF-, e.g. LF-2610-AB12CD"
+      >
+        <input
+          id="track-reference"
+          name="reference"
+          class="input"
+          required
+          value={reference}
+          autocomplete="off"
+          autocapitalize="characters"
+          aria-describedby="track-reference-hint"
+        />
+      </FormField>
+      <FormField id="track-contact" name="contact" label="Email or mobile number">
+        <input
+          id="track-contact"
+          name="contact"
+          class="input"
+          required
+          value={contact}
+          autocomplete="email"
+        />
+      </FormField>
+      <div>
+        <Button type="submit" size="lg">
+          Find my order
+        </Button>
+      </div>
+    </form>
+    {order && (
+      <div class="track-result">
+        <StatusCard headline={orderHeadline(order)} />
+        <OrderDetails order={order} />
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .track {
+    display: grid;
+    gap: 3rem;
+    max-width: 860px;
+  }
+  .track-form {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 30rem;
+  }
+  .track-result {
+    display: grid;
+    gap: 2rem;
+  }
+</style>

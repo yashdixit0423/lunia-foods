@@ -66,4 +66,5 @@ const table = [
   '',
 ].join('\n');
 appendFileSync('docs/LIGHTHOUSE.md', table);
+execFileSync('npx', ['prettier', '--write', 'docs/LIGHTHOUSE.md'], { stdio: 'ignore' });
 console.log(table);

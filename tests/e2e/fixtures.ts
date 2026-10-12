@@ -27,9 +27,31 @@ export const FIX = {
   skuSecond: 'E2E-SECOND-2KG',
 } as const;
 
+export const E2E_ZONE = 'E2E zone';
+export const E2E_COUPON = 'E2E10';
+export const E2E_EMAIL_DOMAIN = 'e2e.example.com';
+
 export async function removeFixtures(db = adminClient()): Promise<void> {
+  await db.from('orders').delete().like('email', `%@${E2E_EMAIL_DOMAIN}`);
   await db.from('products').delete().like('slug', 'e2e-%');
   await db.from('categories').delete().like('slug', 'e2e-%');
+  await db.from('shipping_zones').delete().eq('name', E2E_ZONE);
+  await db.from('coupons').delete().eq('code', E2E_COUPON);
+  // Restore checkout settings changed for the run.
+  const { data } = await db.from('site_settings').select('value').eq('key', 'checkout').single();
+  const value = (data?.value ?? {}) as Record<string, unknown>;
+  if ('e2e_previous_cod' in value) {
+    const { e2e_previous_cod, ...rest } = value;
+    await db
+      .from('site_settings')
+      .update({
+        value: {
+          ...(rest as Record<string, string | number | boolean>),
+          cod_enabled: Boolean(e2e_previous_cod),
+        },
+      })
+      .eq('key', 'checkout');
+  }
 }
 
 export async function createFixtures(db = adminClient()): Promise<void> {
@@ -118,6 +140,38 @@ export async function createFixtures(db = adminClient()): Promise<void> {
     })),
   );
   if (iErr) throw iErr;
+
+  // Commerce fixtures: a delivery zone (PIN 49xxxx / Chhattisgarh) with COD, a coupon,
+  // and COD switched on for the run (restored in removeFixtures).
+  const { error: zErr } = await db.from('shipping_zones').insert({
+    name: E2E_ZONE,
+    state_codes: ['CG'],
+    pincode_prefixes: ['49'],
+    flat_fee_paise: 5000,
+    free_above_paise: 100000,
+    cod_allowed: true,
+  });
+  if (zErr) throw zErr;
+  const { error: cErr } = await db
+    .from('coupons')
+    .insert({ code: E2E_COUPON, type: 'percent', value: 10, max_discount_paise: 5000 });
+  if (cErr) throw cErr;
+  const { data: chk } = await db
+    .from('site_settings')
+    .select('value')
+    .eq('key', 'checkout')
+    .single();
+  const prev = (chk?.value ?? {}) as Record<string, unknown>;
+  await db
+    .from('site_settings')
+    .update({
+      value: {
+        ...(prev as Record<string, string | number | boolean>),
+        cod_enabled: true,
+        e2e_previous_cod: Boolean(prev.cod_enabled),
+      },
+    })
+    .eq('key', 'checkout');
 
   const { error: imgErr } = await db.from('product_images').insert([
     {

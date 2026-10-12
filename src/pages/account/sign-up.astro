@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import FormField from '@/components/forms/FormField.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { authErrorMessage, safeNext } from '@/lib/auth';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (Astro.locals.user) return Astro.redirect(next);
+
+let error: string | null = null;
+let checkEmail = false;
+let email = '';
+let fullName = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  email = String(form.get('email') ?? '').trim();
+  fullName = String(form.get('full_name') ?? '')
+    .trim()
+    .slice(0, 120);
+  const password = String(form.get('password') ?? '');
+  const supabase = Astro.locals.supabase;
+  if (!supabase) error = 'Sign-up is unavailable right now.';
+  else if (!email || password.length < 8)
+    error = 'Enter your email and a password of at least 8 characters.';
+  else {
+    const { data, error: e } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: new URL('/account', Astro.site ?? Astro.url).toString(),
+      },
+    });
+    if (e) error = authErrorMessage(e.code, 'Sign-up failed. Please try again.');
+    else if (data.session && data.user) {
+      if (fullName)
+        await supabase.from('profiles').update({ full_name: fullName }).eq('user_id', data.user.id);
+      return Astro.redirect(safeNext(String(form.get('next') ?? next)), 303);
+    } else checkEmail = true;
+  }
+}
+---
+
+<BaseLayout title="Create an account" noindex>
+  <PageHeader eyebrow="Account" title="Create an account" />
+  <section class="container-x section-y auth">
+    {checkEmail ? (
+      <p class="form-status" data-tone="success" role="status">
+        Check your inbox: we've sent a link to confirm your email address.
+      </p>
+    ) : (
+      <form method="post" class="auth-form">
+        {error && (
+          <p class="form-status" data-tone="error" role="alert">
+            {error}
+          </p>
+        )}
+        <input type="hidden" name="next" value={next} />
+        <FormField id="su-name" name="full_name" label="Full name" optional>
+          <input
+            id="su-name"
+            name="full_name"
+            class="input"
+            autocomplete="name"
+            value={fullName}
+            maxlength="120"
+          />
+        </FormField>
+        <FormField id="su-email" name="email" label="Email">
+          <input
+            id="su-email"
+            name="email"
+            type="email"
+            class="input"
+            required
+            autocomplete="email"
+            value={email}
+          />
+        </FormField>
+        <FormField id="su-password" name="password" label="Password" hint="At least 8 characters.">
+          <input
+            id="su-password"
+            name="password"
+            type="password"
+            class="input"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            aria-describedby="su-password-hint"
+          />
+        </FormField>
+        <div class="auth-actions">
+          <Button type="submit" size="lg">
+            Create account
+          </Button>
+        </div>
+        <p class="auth-alt">
+          Already have an account?{' '}
+          <a href={`/account/sign-in?next=${encodeURIComponent(next)}`}>Sign in</a>
+        </p>
+      </form>
+    )}
+  </section>
+</BaseLayout>

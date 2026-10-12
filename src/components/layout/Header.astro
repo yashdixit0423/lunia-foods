@@ -93,6 +93,23 @@ const path = Astro.url.pathname;
   </form>
 </site-search>
 
+<dialog
+  id="cart-drawer"
+  class="drawer cart-drawer"
+  aria-labelledby="cart-drawer-title"
+  data-cart-drawer
+>
+  <div class="drawer-head">
+    <h2 id="cart-drawer-title" class="cart-drawer-title">
+      Your bag
+    </h2>
+    <button type="button" class="icon-btn" aria-label="Close bag" data-cart-close>
+      <Icon name="close" size={22} />
+    </button>
+  </div>
+  <div class="cart-drawer-body" data-cart-body></div>
+</dialog>
+
 <dialog id="mobile-nav" class="drawer" aria-label="Menu" data-nav-drawer>
   <div class="drawer-head">
     <Logo height={40} />
@@ -282,6 +299,41 @@ const path = Astro.url.pathname;
     }
   }
   customElements.define('site-search', SiteSearch);
+
+  // Cart drawer: the bag icon opens it (no JS → /cart page). The cart UI module is
+  // loaded on first open so pages don't pay for it up front.
+  const cartDrawer = document.querySelector<HTMLDialogElement>('[data-cart-drawer]');
+  const openCart = async (instant: boolean) => {
+    if (
+      !cartDrawer ||
+      cartDrawer.open ||
+      location.pathname.startsWith('/cart') ||
+      location.pathname.startsWith('/checkout')
+    )
+      return;
+    await import('@/scripts/cart-view');
+    const body = cartDrawer.querySelector('[data-cart-body]');
+    if (body && !body.querySelector('cart-view')) body.append(document.createElement('cart-view'));
+    else
+      body
+        ?.querySelector<HTMLElement & { refresh?: (d?: number) => void }>('cart-view')
+        ?.refresh?.(0);
+    cartDrawer.toggleAttribute('data-instant', instant);
+    cartDrawer.showModal();
+  };
+  bagLink?.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    void openCart(e.detail === 0);
+  });
+  window.addEventListener('lf:open-cart', () => void openCart(false));
+  cartDrawer
+    ?.querySelector('[data-cart-close]')
+    ?.addEventListener('click', () => cartDrawer.close());
+  cartDrawer?.addEventListener('click', (e) => {
+    if (e.target === cartDrawer) cartDrawer.close();
+  });
+  cartDrawer?.addEventListener('close', () => bagLink?.focus());
 
   // Sticky header state via a sentinel (no scroll listeners).
   const header = document.querySelector<HTMLElement>('[data-header]');
@@ -607,6 +659,16 @@ const path = Astro.url.pathname;
     justify-content: space-between;
     padding: 0.75rem var(--gutter);
     border-bottom: 1px solid var(--line);
+  }
+  .cart-drawer {
+    width: min(92vw, 440px);
+  }
+  .cart-drawer-title {
+    font-size: var(--text-h3);
+    color: var(--green-900);
+  }
+  .cart-drawer-body {
+    padding: 0 var(--gutter) 1.5rem;
   }
   .drawer-links {
     padding: 1rem var(--gutter);

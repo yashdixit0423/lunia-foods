@@ -103,3 +103,29 @@ Notes on the baseline:
 | /category/e2e-test-flour | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 151 KiB |
 | /contact                 | mobile  | 100  | 100  | 100            | 100 | 1.7 s | 0   | Total size was 100 KiB |
 | /contact                 | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 100 KiB |
+
+### Phase 3 (compressed; cart/checkout render client-side from an empty Lighthouse cart) — 2026-10-12
+
+| Route                  | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS   | Transfer               |
+| ---------------------- | ------- | ---- | ---- | -------------- | --- | ----- | ----- | ---------------------- |
+| /cart                  | mobile  | 98   | 100  | 100            | 66  | 1.7 s | 0.086 | Total size was 107 KiB |
+| /cart                  | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0.041 | Total size was 107 KiB |
+| /checkout              | mobile  | 98   | 100  | 100            | 66  | 1.6 s | 0.089 | Total size was 197 KiB |
+| /checkout              | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0.043 | Total size was 197 KiB |
+| /track-order           | mobile  | 100  | 100  | 100            | 66  | 1.5 s | 0     | Total size was 100 KiB |
+| /track-order           | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0     | Total size was 100 KiB |
+| /account/sign-in       | mobile  | 100  | 100  | 100            | 66  | 1.6 s | 0     | Total size was 100 KiB |
+| /account/sign-in       | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0     | Total size was 100 KiB |
+| /product/e2e-test-atta | mobile  | 99   | 100  | 100            | 100 | 2.0 s | 0     | Total size was 277 KiB |
+| /product/e2e-test-atta | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0     | Total size was 272 KiB |
+| /                      | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0     | Total size was 354 KiB |
+| /                      | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0     | Total size was 373 KiB |
+
+### Phase 3 after CLS fix (reserved space for client-rendered cart/checkout) — 2026-10-12
+
+| Route     | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| --------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /cart     | mobile  | 100  | 100  | 100            | 66  | 1.6 s | 0   | Total size was 107 KiB |
+| /cart     | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 107 KiB |
+| /checkout | mobile  | 100  | 100  | 100            | 66  | 1.6 s | 0   | Total size was 197 KiB |
+| /checkout | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 197 KiB |

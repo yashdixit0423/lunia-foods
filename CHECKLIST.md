@@ -39,7 +39,18 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ✅ JS: product page ≈ 9 KB raw / ~4 KB gz (budget 40 KB). Storefront uses vanilla custom elements; React is reserved for checkout and admin
 - ✅ Lighthouse mobile (compressed): Perf 99–100, LCP 1.7–2.2 s, A11y/BP/SEO 100 on catalogue pages
 
-## Phase 3: Cart, checkout, payments ⬜
+## Phase 3: Cart, checkout, payments, orders ✅ (Razorpay itself not tested: no keys)
+
+- ✅ Cart store (ids + qty only), cart drawer (lazy-loaded) and `/cart`: qty, pack-size switch, remove, coupon, PIN estimate, GST line. All totals come from `quote_cart()`
+- ✅ Migration `0004_commerce`: profiles, addresses, shipping zones, coupons (+ redemptions), orders, items, events, payments, webhook ledger, lookup throttle; `quote_cart`, `create_order`, stock reserve/release, `mark_order_paid`, webhook processor, expiry (pg_cron), token/contact lookups. 67 SQL assertions
+- ✅ GST: tax-inclusive back-calculation per line after discount; CGST+SGST vs IGST once `tax.business_state` is set (to confirm with the CA)
+- ✅ `/checkout` (React + RHF + Zod): contact, address (ISO states, PIN, mobile), billing, notes, payment method, server summary, coupon
+- ✅ Edge Functions `create-order`, `verify-payment`, `razorpay-webhook` (Deno, HMAC, idempotent). 13-step Deno integration test with a Razorpay **test double**
+- ✅ No-credentials mode: online payment refused and clearly labelled; COD path works when enabled
+- ✅ `/order-confirmation/[ref]` (token-gated, polls while confirming), `/track-order` (ref + email/phone, rate-limited)
+- ✅ Accounts: sign up, sign in/out, password reset via email (PKCE), profile, order history (RLS-isolated)
+- ⏭️ Invoice PDF deferred until legal entity + GSTIN are known
+- ❌ Not tested: a real Razorpay test-mode payment, real webhook delivery, live payments (no keys)
 
 ## Phase 4: WhatsApp ⬜
 

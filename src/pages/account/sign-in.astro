@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import FormField from '@/components/forms/FormField.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { authErrorMessage, safeNext } from '@/lib/auth';
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+if (Astro.locals.user) return Astro.redirect(next);
+
+let error: string | null = null;
+let email = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  const supabase = Astro.locals.supabase;
+  if (!supabase) error = 'Sign-in is unavailable right now.';
+  else if (!email || !password) error = 'Enter your email and password.';
+  else {
+    const { error: e } = await supabase.auth.signInWithPassword({ email, password });
+    if (!e) return Astro.redirect(safeNext(String(form.get('next') ?? next)), 303);
+    error = authErrorMessage(e.code, 'Sign-in failed. Please try again.');
+  }
+}
+const notice =
+  Astro.url.searchParams.get('reset') === '1'
+    ? 'Your password has been updated. Please sign in.'
+    : null;
+---
+
+<BaseLayout title="Sign in" noindex>
+  <PageHeader eyebrow="Account" title="Sign in" />
+  <section class="container-x section-y auth">
+    <form method="post" class="auth-form">
+      {notice && (
+        <p class="form-status" data-tone="success" role="status">
+          {notice}
+        </p>
+      )}
+      {error && (
+        <p class="form-status" data-tone="error" role="alert">
+          {error}
+        </p>
+      )}
+      <input type="hidden" name="next" value={next} />
+      <FormField id="si-email" name="email" label="Email">
+        <input
+          id="si-email"
+          name="email"
+          type="email"
+          class="input"
+          required
+          autocomplete="email"
+          value={email}
+        />
+      </FormField>
+      <FormField id="si-password" name="password" label="Password">
+        <input
+          id="si-password"
+          name="password"
+          type="password"
+          class="input"
+          required
+          autocomplete="current-password"
+        />
+      </FormField>
+      <div class="auth-actions">
+        <Button type="submit" size="lg">
+          Sign in
+        </Button>
+        <a href="/account/forgot-password">Forgot password?</a>
+      </div>
+      <p class="auth-alt">
+        New here?{' '}
+        <a href={`/account/sign-up?next=${encodeURIComponent(next)}`}>Create an account</a> — or
+        simply check out as a guest.
+      </p>
+    </form>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .auth-form {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 26rem;
+  }
+  .auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .auth-actions a,
+  .auth-alt a {
+    color: var(--green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .auth-alt {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+</style>

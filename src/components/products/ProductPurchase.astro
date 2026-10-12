@@ -185,6 +185,7 @@ const initial = variants.find((v) => v.inStock) ?? variants[0];
         link.href = '/cart';
         link.textContent = 'View bag';
         status.append(link);
+        window.dispatchEvent(new Event('lf:open-cart'));
       });
       buy.addEventListener('click', () => {
         if (addToCart()) window.location.href = '/checkout';

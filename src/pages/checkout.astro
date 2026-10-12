@@ -1,0 +1,270 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CheckoutApp from '@/components/checkout/CheckoutApp';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { getSettings } from '@/lib/content/settings';
+import { INDIAN_STATES } from '@/lib/india';
+import { PUBLIC_RAZORPAY_KEY_ID } from 'astro:env/client';
+
+const { settings } = await getSettings();
+
+let prefill: { email?: string; fullName?: string; phone?: string } = {};
+const user = Astro.locals.user;
+if (user && Astro.locals.supabase) {
+  const { data: profile } = await Astro.locals.supabase
+    .from('profiles')
+    .select('full_name, phone')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  prefill = {
+    ...(user.email ? { email: user.email } : {}),
+    ...(profile?.full_name ? { fullName: profile.full_name } : {}),
+    ...(profile?.phone ? { phone: profile.phone } : {}),
+  };
+}
+---
+
+<BaseLayout settings={settings} title="Checkout" noindex canonicalPath="/checkout">
+  <PageHeader eyebrow="Checkout" title="Checkout" />
+  <section class="container-x section-y ck-root">
+    <CheckoutApp
+      client:load
+      onlinePayments={Boolean(PUBLIC_RAZORPAY_KEY_ID)}
+      codEnabled={settings.checkout.cod_enabled}
+      states={INDIAN_STATES}
+      prefill={prefill}
+      signedIn={Boolean(user)}
+    />
+  </section>
+</BaseLayout>
+
+<style is:global>
+  /* Reserve space while the checkout island hydrates, so the footer doesn't jump (CLS). */
+  .ck-root {
+    min-height: 120vh;
+  }
+  .ck {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .ck {
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+      gap: clamp(40px, 5vw, 80px);
+    }
+    .ck-summary {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+  }
+  .ck[aria-busy='true'] {
+    cursor: progress;
+  }
+  .ck > * {
+    min-width: 0;
+  }
+  .ck-main {
+    display: grid;
+    gap: 2rem;
+  }
+  .ck-section {
+    display: grid;
+    gap: 1rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .ck-legend {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    color: var(--green-900);
+    margin-bottom: 0.5rem;
+  }
+  .ck-grid-2,
+  .ck-grid-3 {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .ck-grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .ck-grid-3 {
+      grid-template-columns: 1.2fr 1.2fr 1fr;
+    }
+  }
+  .ck-muted {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+  .ck-muted a,
+  .ck-fine a,
+  .form-status a {
+    color: var(--green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ck-check {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .ck-check input,
+  .ck-pay input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green-700);
+    flex: none;
+  }
+  .ck-billing {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+  }
+  .ck-notes {
+    min-height: 90px;
+  }
+  .ck-ship {
+    font-size: var(--text-small);
+    font-weight: 500;
+    min-height: 1.25em;
+  }
+  .ck-ship.ok {
+    color: var(--success);
+  }
+  .ck-ship.warn {
+    color: var(--danger);
+  }
+  .ck-pay-options {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ck-pay {
+    display: flex;
+    gap: 0.875rem;
+    align-items: flex-start;
+    padding: 1rem;
+    background: var(--white);
+    border: 1px solid #cdbfa6;
+    border-radius: var(--radius-ui);
+    cursor: pointer;
+  }
+  .ck-pay > span {
+    display: grid;
+    gap: 0.125rem;
+  }
+  .ck-pay label {
+    cursor: pointer;
+  }
+  .ck-pay:has(input:checked) {
+    border-color: var(--green-700);
+    box-shadow: inset 0 0 0 1px var(--green-700);
+  }
+  /* Disabled options stay readable: their hint explains why (contrast-checked). */
+  .ck-pay.is-disabled {
+    cursor: not-allowed;
+    background: color-mix(in srgb, var(--cream) 50%, var(--white));
+  }
+  .ck-pay.is-disabled strong {
+    color: var(--muted);
+  }
+  .ck-summary {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+  }
+  .ck-summary-title {
+    font-size: var(--text-h3);
+  }
+  .ck-lines {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ck-lines li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9375rem;
+  }
+  .ck-lines li.has-issue {
+    color: var(--danger);
+  }
+  .ck-issue {
+    font-weight: 600;
+  }
+  .ck-coupon {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--line);
+  }
+  .ck-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .ck-row .input {
+    flex: 1;
+    width: auto;
+  }
+  .ck-link {
+    margin-left: 0.75rem;
+    color: var(--green-700);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .ck-totals {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .ck-totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9375rem;
+  }
+  .ck-totals dt {
+    color: var(--muted);
+  }
+  .ck-discount dd {
+    color: var(--success);
+  }
+  .ck-tax {
+    font-size: var(--text-small) !important;
+  }
+  .ck-total {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.125rem !important;
+    font-weight: 600;
+  }
+  .ck-total dt {
+    color: var(--ink) !important;
+  }
+  .ck-submit {
+    width: 100%;
+  }
+  .ck-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .ck-empty {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 3rem 1rem;
+    text-align: center;
+  }
+  .ck-empty-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+  }
+</style>

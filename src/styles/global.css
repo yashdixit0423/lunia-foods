@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './fonts.css';
 @import './tokens.css';
+@import './buttons.css';
+@import './cart.css';
 
 @theme inline {
   --color-green-700: var(--green-700);
@@ -156,6 +158,14 @@
     transition:
       border-color 160ms ease,
       box-shadow 160ms ease;
+  }
+  /* A <select> is as wide as its longest option; never let that overflow small screens. */
+  .input {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .field {
+    min-width: 0;
   }
   .input::placeholder {
     color: #8c877b;

@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "categories": {
+            "addresses": {
+                  Row: {
+                    "city": string,"created_at": string,"full_name": string,"id": string,"is_default": boolean,"line1": string,"line2": string | null,"phone": string,"pincode": string,"state_code": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city": string,"created_at"?: string,"full_name": string,"id"?: string,"is_default"?: boolean,"line1": string,"line2"?: string | null,"phone": string,"pincode": string,"state_code": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "city"?: string,"created_at"?: string,"full_name"?: string,"id"?: string,"is_default"?: boolean,"line1"?: string,"line2"?: string | null,"phone"?: string,"pincode"?: string,"state_code"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"categories": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"image_alt": string | null,"image_path": string | null,"is_active": boolean,"name": string,"parent_id": string | null,"seo_description": string | null,"seo_title": string | null,"slug": string,"sort_order": number,"updated_at": string
                   }
@@ -24,6 +38,46 @@ isOneToOne: false
       referencedRelation: "categories"
       referencedColumns: ["id"]
     }
+                  ]
+                },"coupon_redemptions": {
+                  Row: {
+                    "coupon_id": string,"created_at": string,"discount_paise": number,"email": string,"id": string,"order_id": string,"status": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "coupon_id": string,"created_at"?: string,"discount_paise": number,"email": string,"id"?: string,"order_id": string,"status"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "coupon_id"?: string,"created_at"?: string,"discount_paise"?: number,"email"?: string,"id"?: string,"order_id"?: string,"status"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "coupon_redemptions_coupon_id_fkey"
+      columns: ["coupon_id"]
+isOneToOne: false
+      referencedRelation: "coupons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "coupon_redemptions_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"coupons": {
+                  Row: {
+                    "code": string,"created_at": string,"eligible_category_ids": (string)[],"eligible_product_ids": (string)[],"ends_at": string | null,"id": string,"is_active": boolean,"max_discount_paise": number | null,"min_order_paise": number,"per_customer_limit": number | null,"starts_at": string | null,"type": Database["public"]['Enums']["coupon_type"],"updated_at": string,"usage_limit": number | null,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"eligible_category_ids"?: (string)[],"eligible_product_ids"?: (string)[],"ends_at"?: string | null,"id"?: string,"is_active"?: boolean,"max_discount_paise"?: number | null,"min_order_paise"?: number,"per_customer_limit"?: number | null,"starts_at"?: string | null,"type": Database["public"]['Enums']["coupon_type"],"updated_at"?: string,"usage_limit"?: number | null,"value": number
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"eligible_category_ids"?: (string)[],"eligible_product_ids"?: (string)[],"ends_at"?: string | null,"id"?: string,"is_active"?: boolean,"max_discount_paise"?: number | null,"min_order_paise"?: number,"per_customer_limit"?: number | null,"starts_at"?: string | null,"type"?: Database["public"]['Enums']["coupon_type"],"updated_at"?: string,"usage_limit"?: number | null,"value"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"enquiries": {
                   Row: {
@@ -78,6 +132,112 @@ isOneToOne: true
                   }
                   Relationships: [
                     
+                  ]
+                },"order_events": {
+                  Row: {
+                    "actor": string,"created_at": string,"data": NonNullable<Json>,"from_status": string | null,"id": string,"note": string | null,"order_id": string,"to_status": string | null,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"from_status"?: string | null,"id"?: string,"note"?: string | null,"order_id": string,"to_status"?: string | null,"type": string
+                  }
+                  Update: {
+                    "actor"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"from_status"?: string | null,"id"?: string,"note"?: string | null,"order_id"?: string,"to_status"?: string | null,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_events_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_items": {
+                  Row: {
+                    "created_at": string,"gst_rate_bp": number,"hsn_code": string | null,"id": string,"line_discount_paise": number,"line_subtotal_paise": number,"line_tax_paise": number,"line_total_paise": number,"order_id": string,"product_id": string | null,"product_name": string,"qty": number,"sku": string,"unit_price_paise": number,"variant_id": string | null,"variant_label": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"gst_rate_bp"?: number,"hsn_code"?: string | null,"id"?: string,"line_discount_paise"?: number,"line_subtotal_paise": number,"line_tax_paise"?: number,"line_total_paise": number,"order_id": string,"product_id"?: string | null,"product_name": string,"qty": number,"sku": string,"unit_price_paise": number,"variant_id"?: string | null,"variant_label": string
+                  }
+                  Update: {
+                    "created_at"?: string,"gst_rate_bp"?: number,"hsn_code"?: string | null,"id"?: string,"line_discount_paise"?: number,"line_subtotal_paise"?: number,"line_tax_paise"?: number,"line_total_paise"?: number,"order_id"?: string,"product_id"?: string | null,"product_name"?: string,"qty"?: number,"sku"?: string,"unit_price_paise"?: number,"variant_id"?: string | null,"variant_label"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "product_variants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_variant_id_fkey"
+      columns: ["variant_id"]
+isOneToOne: false
+      referencedRelation: "variant_availability"
+      referencedColumns: ["variant_id"]
+    }
+                  ]
+                },"order_lookup_attempts": {
+                  Row: {
+                    "created_at": string,"id": number,"ip": string | null,"reference": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"ip"?: string | null,"reference"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"ip"?: string | null,"reference"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"orders": {
+                  Row: {
+                    "access_token_hash": string,"billing_address": Json | null,"coupon_code": string | null,"created_at": string,"discount_paise": number,"email": string,"expires_at": string | null,"fulfilment_status": Database["public"]['Enums']["fulfilment_status"],"id": string,"idempotency_key": string,"notes": string | null,"paid_at": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"phone": string,"placed_ip": string | null,"reference": string,"shipping_address": NonNullable<Json>,"shipping_paise": number,"status": Database["public"]['Enums']["order_status"],"stock_state": Database["public"]['Enums']["stock_state"],"subtotal_paise": number,"tax_breakdown": NonNullable<Json>,"tax_paise": number,"total_paise": number,"tracking_ref": string | null,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access_token_hash": string,"billing_address"?: Json | null,"coupon_code"?: string | null,"created_at"?: string,"discount_paise"?: number,"email": string,"expires_at"?: string | null,"fulfilment_status"?: Database["public"]['Enums']["fulfilment_status"],"id"?: string,"idempotency_key": string,"notes"?: string | null,"paid_at"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"phone": string,"placed_ip"?: string | null,"reference": string,"shipping_address": NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state": Database["public"]['Enums']["stock_state"],"subtotal_paise": number,"tax_breakdown"?: NonNullable<Json>,"tax_paise"?: number,"total_paise": number,"tracking_ref"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "access_token_hash"?: string,"billing_address"?: Json | null,"coupon_code"?: string | null,"created_at"?: string,"discount_paise"?: number,"email"?: string,"expires_at"?: string | null,"fulfilment_status"?: Database["public"]['Enums']["fulfilment_status"],"id"?: string,"idempotency_key"?: string,"notes"?: string | null,"paid_at"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"phone"?: string,"placed_ip"?: string | null,"reference"?: string,"shipping_address"?: NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state"?: Database["public"]['Enums']["stock_state"],"subtotal_paise"?: number,"tax_breakdown"?: NonNullable<Json>,"tax_paise"?: number,"total_paise"?: number,"tracking_ref"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"id": string,"order_id": string,"provider": string,"raw_event": Json | null,"razorpay_order_id": string | null,"razorpay_payment_id": string | null,"status": string,"updated_at": string,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"id"?: string,"order_id": string,"provider": string,"raw_event"?: Json | null,"razorpay_order_id"?: string | null,"razorpay_payment_id"?: string | null,"status": string,"updated_at"?: string,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"provider"?: string,"raw_event"?: Json | null,"razorpay_order_id"?: string | null,"razorpay_payment_id"?: string | null,"status"?: string,"updated_at"?: string,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"policy_pages": {
                   Row: {
@@ -185,6 +345,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profiles": {
+                  Row: {
+                    "created_at": string,"full_name": string | null,"phone": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"full_name"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"full_name"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"recipes": {
                   Row: {
                     "cook_minutes": number | null,"created_at": string,"id": string,"image_alt": string | null,"image_path": string | null,"ingredients": NonNullable<Json>,"prep_minutes": number | null,"published_at": string | null,"related_product_ids": (string)[],"servings": number | null,"slug": string,"status": Database["public"]['Enums']["page_status"],"steps": NonNullable<Json>,"summary": string | null,"title": string,"updated_at": string
@@ -219,6 +393,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shipping_zones": {
+                  Row: {
+                    "cod_allowed": boolean,"created_at": string,"flat_fee_paise": number,"free_above_paise": number | null,"id": string,"is_active": boolean,"name": string,"pincode_prefixes": (string)[],"sort_order": number,"state_codes": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cod_allowed"?: boolean,"created_at"?: string,"flat_fee_paise"?: number,"free_above_paise"?: number | null,"id"?: string,"is_active"?: boolean,"name": string,"pincode_prefixes"?: (string)[],"sort_order"?: number,"state_codes"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "cod_allowed"?: boolean,"created_at"?: string,"flat_fee_paise"?: number,"free_above_paise"?: number | null,"id"?: string,"is_active"?: boolean,"name"?: string,"pincode_prefixes"?: (string)[],"sort_order"?: number,"state_codes"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_settings": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"is_public": boolean,"key": string,"updated_at": string,"value": NonNullable<Json>
@@ -247,6 +435,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"webhook_events": {
+                  Row: {
+                    "id": string,"outcome": string | null,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"provider_event_id": string,"received_at": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"outcome"?: string | null,"payload": NonNullable<Json>,"processed_at"?: string | null,"provider"?: string,"provider_event_id": string,"received_at"?: string,"type": string
+                  }
+                  Update: {
+                    "id"?: string,"outcome"?: string | null,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"provider"?: string,"provider_event_id"?: string,"received_at"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -267,7 +469,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "can_preview_catalog":
+            "attach_razorpay_order":
+{ Args: { "p_amount": number,"p_order": string,"p_razorpay_order_id": string }; Returns: undefined
+                           },
+"can_preview_catalog":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "category_cards":
@@ -275,14 +480,62 @@ isOneToOne: false
               "description": string,"id": string,"image_alt": string,"image_path": string,"is_active": boolean,"name": string,"product_count": number,"slug": string,"sort_order": number
             }[]
                            },
+"claim_razorpay_slot":
+{ Args: { "p_amount": number,"p_order": string }; Returns: Json
+                           },
+"create_order":
+{ Args: { "p_input": Json,"p_token_hash": string }; Returns: Json
+                           },
+"div_round":
+{ Args: { "d": number,"n": number }; Returns: number
+                           },
+"expire_stale_orders":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"fail_order_creation":
+{ Args: { "p_order": string,"p_reason": string }; Returns: undefined
+                           },
+"get_order_by_token":
+{ Args: { "p_reference": string,"p_token": string }; Returns: Json
+                           },
 "has_role":
 { Args: { "required": Database["public"]['Enums']["app_role"] }; Returns: boolean
+                           },
+"inclusive_tax":
+{ Args: { "amount": number,"rate_bp": number }; Returns: number
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"log_order_event":
+{ Args: { "p_actor": string,"p_data"?: Json,"p_from": string,"p_note"?: string,"p_order": string,"p_to": string,"p_type": string }; Returns: undefined
+                           },
+"lookup_order":
+{ Args: { "p_contact": string,"p_ip"?: string,"p_reference": string }; Returns: Json
+                           },
+"mark_order_paid":
+{ Args: { "p_amount": number,"p_order": string,"p_raw": Json,"p_razorpay_payment_id": string }; Returns: string
+                           },
+"new_order_reference":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"order_public_view":
+{ Args: { "p_full": boolean,"p_order": Omit<Database["public"]['Tables']["orders"]['Row'], Database["public"]['Tables']["orders"]['ComputedFields']> }; Returns: Json
+                           },
+"process_razorpay_webhook":
+{ Args: { "p_event_id": string,"p_payload": Json,"p_type": string }; Returns: string
+                           },
+"quote_cart":
+{ Args: { "p_coupon"?: string,"p_email"?: string,"p_items": Json,"p_pincode"?: string,"p_state"?: string }; Returns: Json
+                           },
+"record_payment_authorized":
+{ Args: { "p_razorpay_order_id": string,"p_razorpay_payment_id": string,"p_reference": string }; Returns: Json
+                           },
+"release_order_stock":
+{ Args: { "p_order": string,"p_reason": string }; Returns: boolean
                            },
 "request_role":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -300,7 +553,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "admin"|"staff","enquiry_status": "new"|"replied"|"closed","enquiry_type": "contact"|"product"|"whatsapp","page_status": "draft"|"published"|"archived","product_status": "draft"|"published"|"archived","review_status": "pending"|"approved"|"rejected","subscription_status": "subscribed"|"unsubscribed"
+            "app_role": "admin"|"staff","coupon_type": "percent"|"fixed","enquiry_status": "new"|"replied"|"closed","enquiry_type": "contact"|"product"|"whatsapp","fulfilment_status": "unfulfilled"|"processing"|"packed"|"shipped"|"delivered"|"returned","order_status": "pending_payment"|"confirmed"|"cancelled"|"expired","page_status": "draft"|"published"|"archived","payment_method": "razorpay"|"cod","payment_status": "unpaid"|"authorized"|"paid"|"failed"|"refunded"|"partially_refunded","product_status": "draft"|"published"|"archived","review_status": "pending"|"approved"|"rejected","stock_state": "reserved"|"deducted"|"released","subscription_status": "subscribed"|"unsubscribed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -416,7 +669,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "staff"],"enquiry_status": ["new", "replied", "closed"],"enquiry_type": ["contact", "product", "whatsapp"],"page_status": ["draft", "published", "archived"],"product_status": ["draft", "published", "archived"],"review_status": ["pending", "approved", "rejected"],"subscription_status": ["subscribed", "unsubscribed"]
+            "app_role": ["admin", "staff"],"coupon_type": ["percent", "fixed"],"enquiry_status": ["new", "replied", "closed"],"enquiry_type": ["contact", "product", "whatsapp"],"fulfilment_status": ["unfulfilled", "processing", "packed", "shipped", "delivered", "returned"],"order_status": ["pending_payment", "confirmed", "cancelled", "expired"],"page_status": ["draft", "published", "archived"],"payment_method": ["razorpay", "cod"],"payment_status": ["unpaid", "authorized", "paid", "failed", "refunded", "partially_refunded"],"product_status": ["draft", "published", "archived"],"review_status": ["pending", "approved", "rejected"],"stock_state": ["reserved", "deducted", "released"],"subscription_status": ["subscribed", "unsubscribed"]
           }
         }
 } as const

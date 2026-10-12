@@ -1,4 +1,5 @@
-import { defineMiddleware } from 'astro:middleware';
+import { defineMiddleware, sequence } from 'astro:middleware';
+import { createRequestClient } from '@/lib/supabase/ssr';
 
 // Cache policy (PLAN §2.1): public pages are CDN-cacheable for 5 minutes with
 // long stale-while-revalidate; anything personal or transactional is never cached.
@@ -11,8 +12,31 @@ const PRIVATE = [
   /^\/track-order/,
   /^\/api\//,
 ];
+// Only these routes need the user's session; public pages stay cookie-free and cacheable.
+const NEEDS_SESSION = [
+  /^\/account/,
+  /^\/checkout/,
+  /^\/api\/checkout/,
+  /^\/api\/account/,
+  /^\/admin/,
+];
 
-export const onRequest = defineMiddleware(async (context, next) => {
+const auth = defineMiddleware(async (context, next) => {
+  context.locals.supabase = null;
+  context.locals.user = null;
+  if (NEEDS_SESSION.some((re) => re.test(context.url.pathname))) {
+    const supabase = createRequestClient(context.request, context.cookies);
+    context.locals.supabase = supabase;
+    if (supabase) {
+      // getUser() validates the JWT with the Auth server (getSession() alone would trust the cookie).
+      const { data } = await supabase.auth.getUser();
+      context.locals.user = data.user ?? null;
+    }
+  }
+  return next();
+});
+
+const cache = defineMiddleware(async (context, next) => {
   const response = await next();
   const path = context.url.pathname;
   if (response.headers.has('cache-control')) return response;
@@ -28,3 +52,5 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
   return response;
 });
+
+export const onRequest = sequence(auth, cache);

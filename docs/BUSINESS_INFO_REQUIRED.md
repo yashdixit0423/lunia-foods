@@ -28,10 +28,10 @@ Nothing below is published until the owner confirms it. Items in **bold** block 
 
 ## Open decisions (PLAN.md §8)
 
-| #   | Decision              | Recommendation                                     | Status                                               |
-| --- | --------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| 1   | Framework             | Astro + React islands                              | ✅ Confirmed in CLAUDE_CODE_PROMPT.md                |
-| 2   | Supabase project      | Cloud project, keys in `.env`                      | ✅ Confirmed, but keys not yet supplied              |
-| 3   | Guest checkout        | Enabled with token + email/phone verification      | Open                                                 |
-| 4   | Tax-inclusive pricing | Selling price includes GST, to confirm with the CA | Open                                                 |
-| 5   | Hosting               | Vercel (simplest Astro SSR) or Cloudflare Pages    | Open. Needed before on-demand SSR routes (Phase 1/2) |
+| #   | Decision              | Recommendation                                     | Status                                                                                                                                                                                                      |
+| --- | --------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Framework             | Astro + React islands                              | ✅ Confirmed in CLAUDE_CODE_PROMPT.md                                                                                                                                                                       |
+| 2   | Supabase project      | Cloud project, keys in `.env`                      | ✅ Confirmed, but keys not yet supplied                                                                                                                                                                     |
+| 3   | Guest checkout        | Enabled with token + email/phone verification      | **Implemented as recommended**: guest checkout with a token link, plus optional accounts                                                                                                                    |
+| 4   | Tax-inclusive pricing | Selling price includes GST, to confirm with the CA | **Implemented as recommended**: GST is back-calculated. Needs CA sign-off. Shipping GST rate (`tax.shipping_gst_rate_bp`, currently 0) and the registered state (`tax.business_state`) also need confirming |
+| 5   | Hosting               | Vercel (simplest Astro SSR) or Cloudflare Pages    | Open. Needed before on-demand SSR routes (Phase 1/2)                                                                                                                                                        |

@@ -1,0 +1,92 @@
+---
+import AccountNav from '@/components/account/AccountNav.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { formatINR } from '@/lib/money';
+import { orderHeadline, type OrderView } from '@/lib/orders';
+
+const { user, supabase } = Astro.locals;
+if (!user || !supabase) return Astro.redirect('/account/sign-in?next=/account/orders');
+
+// RLS returns only this customer's orders.
+const { data: orders } = await supabase
+  .from('orders')
+  .select(
+    'reference, status, payment_status, payment_method, fulfilment_status, total_paise, created_at',
+  )
+  .order('created_at', { ascending: false })
+  .limit(50);
+---
+
+<BaseLayout title="Your orders" noindex>
+  <PageHeader eyebrow="Account" title="Your orders" />
+  <section class="container-x section-y">
+    <AccountNav />
+    {!orders?.length ? (
+      <div class="orders-empty">
+        <p>You haven't placed any orders with this account yet.</p>
+        <Button href="/shop">Start shopping</Button>
+      </div>
+    ) : (
+      <ul class="orders">
+        {orders.map((o) => (
+          <li>
+            <a href={`/account/orders/${o.reference}`} class="order-row">
+              <span class="order-ref tabular">{o.reference}</span>
+              <span class="order-date">
+                {new Date(o.created_at).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </span>
+              <span class="order-status">{orderHeadline(o as unknown as OrderView).title}</span>
+              <span class="order-total tabular">{formatINR(o.total_paise)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .orders {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .order-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+    text-decoration: none;
+  }
+  @media (min-width: 720px) {
+    .order-row {
+      grid-template-columns: 1.2fr 1fr 2fr auto;
+      align-items: center;
+    }
+  }
+  .order-ref {
+    font-weight: 600;
+  }
+  .order-date,
+  .order-status {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+  .order-total {
+    font-weight: 600;
+    text-align: right;
+  }
+  .orders-empty {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+</style>

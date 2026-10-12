@@ -49,6 +49,15 @@ export const settingsSchemas = {
     hours: z.string(),
   }),
   socials: z.object({ items: z.array(z.object({ label: z.string(), href: z.url() })) }),
+  checkout: z.object({
+    cod_enabled: z.boolean(),
+    order_expiry_minutes: z.number().int().positive(),
+  }),
+  tax: z.object({
+    business_state: z.string(),
+    prices_include_tax: z.boolean(),
+    shipping_gst_rate_bp: z.number().int(),
+  }),
 } as const;
 
 export type SettingKey = keyof typeof settingsSchemas;
@@ -88,6 +97,8 @@ export const DEFAULT_SETTINGS: Settings = {
   newsletter: { enabled: false, heading: '', body: '', consent_text: '' },
   business: { legal_name: '', address: '', fssai: '', gstin: '', email: '', phone: '', hours: '' },
   socials: { items: [] },
+  checkout: { cod_enabled: false, order_expiry_minutes: 30 },
+  tax: { business_state: '', prices_include_tax: true, shipping_gst_rate_bp: 0 },
 };
 
 export interface SettingsResult {

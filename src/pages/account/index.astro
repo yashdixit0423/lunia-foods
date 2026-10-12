@@ -1,0 +1,87 @@
+---
+import AccountNav from '@/components/account/AccountNav.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import FormField from '@/components/forms/FormField.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { normaliseIndianMobile } from '@/lib/validation/forms';
+
+const { user, supabase } = Astro.locals;
+if (!user || !supabase) return Astro.redirect('/account/sign-in?next=/account');
+
+let message: { ok: boolean; text: string } | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const fullName =
+    String(form.get('full_name') ?? '')
+      .trim()
+      .slice(0, 120) || null;
+  const phoneRaw = String(form.get('phone') ?? '').trim();
+  const phone = phoneRaw ? normaliseIndianMobile(phoneRaw) : null;
+  if (phoneRaw && !phone) message = { ok: false, text: 'Enter a 10-digit Indian mobile number.' };
+  else {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ full_name: fullName, phone })
+      .eq('user_id', user.id);
+    message = error
+      ? { ok: false, text: 'Could not save your details.' }
+      : { ok: true, text: 'Saved.' };
+  }
+}
+const { data: profile } = await supabase
+  .from('profiles')
+  .select('full_name, phone')
+  .eq('user_id', user.id)
+  .maybeSingle();
+---
+
+<BaseLayout title="Your account" noindex>
+  <PageHeader
+    eyebrow="Account"
+    title={profile?.full_name ? `Hello, ${profile.full_name.split(' ')[0]}` : 'Your account'}
+  />
+  <section class="container-x section-y">
+    <AccountNav />
+    <form method="post" class="auth-form">
+      {message && (
+        <p class="form-status" data-tone={message.ok ? 'success' : 'error'} role="status">
+          {message.text}
+        </p>
+      )}
+      <p class="auth-alt">
+        Signed in as <strong>{user.email}</strong>
+      </p>
+      <FormField id="ac-name" name="full_name" label="Full name" optional>
+        <input
+          id="ac-name"
+          name="full_name"
+          class="input"
+          autocomplete="name"
+          value={profile?.full_name ?? ''}
+          maxlength="120"
+        />
+      </FormField>
+      <FormField
+        id="ac-phone"
+        name="phone"
+        label="Mobile number"
+        optional
+        hint="Used to pre-fill checkout."
+      >
+        <input
+          id="ac-phone"
+          name="phone"
+          type="tel"
+          class="input"
+          autocomplete="tel-national"
+          value={profile?.phone ?? ''}
+          aria-describedby="ac-phone-hint"
+        />
+      </FormField>
+      <div class="auth-actions">
+        <Button type="submit">Save details</Button>
+      </div>
+    </form>
+  </section>
+</BaseLayout>

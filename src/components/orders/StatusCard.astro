@@ -1,0 +1,57 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { OrderHeadline } from '@/lib/orders';
+
+interface Props {
+  headline: OrderHeadline;
+}
+const { headline } = Astro.props;
+---
+
+<div class:list={['status-card', `tone-${headline.tone}`]} role="status">
+  <Icon
+    name={headline.tone === 'success' ? 'check' : headline.tone === 'error' ? 'alert' : 'bag'}
+    size={28}
+  />
+  <div>
+    <h2 class="status-title">{headline.title}</h2>
+    <p>{headline.body}</p>
+  </div>
+</div>
+
+<style>
+  .status-card {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    border-radius: var(--radius-ui);
+    border: 1px solid var(--line);
+    background: var(--white);
+  }
+  .status-title {
+    font-size: var(--text-h3);
+    margin-bottom: 0.25rem;
+  }
+  .tone-success {
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+    background: color-mix(in srgb, var(--success) 6%, var(--white));
+  }
+  .tone-success :global(svg) {
+    color: var(--success);
+  }
+  .tone-error {
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    background: color-mix(in srgb, var(--danger) 5%, var(--white));
+  }
+  .tone-error :global(svg) {
+    color: var(--danger);
+  }
+  .tone-pending {
+    border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+    background: color-mix(in srgb, var(--gold) 10%, var(--white));
+  }
+  .tone-pending :global(svg) {
+    color: var(--gold-deep);
+  }
+</style>

@@ -3,7 +3,7 @@
 E-commerce site for **Lunia Foods**, launching with **Bhoramdev Chakki Fresh Atta**.
 The approved plan is in [`PLAN.md`](PLAN.md) and progress is tracked in [`CHECKLIST.md`](CHECKLIST.md).
 
-> **Status:** Phases 0–2 done (foundations, brand and homepage, catalogue). See CHECKLIST.md.
+> **Status:** Phases 0–3 done (foundations, brand and homepage, catalogue, cart/checkout/orders). See CHECKLIST.md and [docs/PAYMENTS.md](docs/PAYMENTS.md).
 
 ## Stack
 
@@ -36,6 +36,15 @@ Write the local URL and keys into `.env.local` (git-ignored, overrides `.env`). 
 `npx supabase status -o env`. Delete `.env.local` once real cloud keys are in `.env`. Studio runs at
 http://127.0.0.1:54323 and the Mailpit auth inbox at http://127.0.0.1:54324.
 
+**Edge Functions (orders & payments).** Run them locally with the secrets file:
+
+```bash
+npx supabase functions serve --env-file supabase/functions/.env
+```
+
+`supabase/functions/.env` is git-ignored and needs `ORDER_TOKEN_SECRET`. Leave the Razorpay keys out to stay in
+no-credentials mode, where online payment is refused and COD works only if enabled. See docs/PAYMENTS.md.
+
 **Catalogue preview.** Seed products are drafts (unverified), so the public shop is empty until real
 data is entered and verified. To browse the DEV SEED catalogue locally, start the dev server with
 `CATALOG_PREVIEW=unverified npm run dev`. It only works on localhost, and every previewed item is labelled
@@ -63,6 +72,7 @@ does not match `site`.
 | `npm run images`                                 | Rebuilds `public/images/` (AVIF + WebP) and `src/data/images.json`                                                                                       |
 | `npm run db:types`                               | Generates `src/types/database.ts` from the Supabase project (needs `.env`)                                                                               |
 | `npm run check`                                  | typecheck → lint → test → build                                                                                                                          |
+| `npm run check:functions` / `test:functions`     | Deno type-check / integration tests for the Edge Functions (local Supabase; Razorpay API replaced by a test double)                                      |
 | `node scripts/lighthouse.mjs "<label>" [routes]` | Records Lighthouse mobile + desktop scores to `docs/LIGHTHOUSE.md`, measured through `scripts/gzip-proxy.mjs` (production-like compression)              |
 
 ## Layout

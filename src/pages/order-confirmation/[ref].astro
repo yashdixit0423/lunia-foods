@@ -1,0 +1,97 @@
+---
+// Token-gated order page: reference + the one-time token from checkout. A reference
+// alone reveals nothing. Never cached; never sends the URL (token) as a Referer.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import OrderDetails from '@/components/orders/OrderDetails.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import StatusCard from '@/components/orders/StatusCard.astro';
+import { orderHeadline, type OrderView } from '@/lib/orders';
+import { getAnonServerClient } from '@/lib/supabase/server-anon';
+
+const ref = (Astro.params.ref ?? '').toUpperCase();
+const token = Astro.url.searchParams.get('t') ?? '';
+const supabase = getAnonServerClient();
+const { data } =
+  supabase && token
+    ? await supabase.rpc('get_order_by_token', { p_reference: ref, p_token: token })
+    : { data: null };
+const order = (data ?? null) as OrderView | null;
+if (!order) Astro.response.status = 404;
+const headline = order ? orderHeadline(order) : null;
+---
+
+<BaseLayout title={order ? `Order ${order.reference}` : 'Order not found'} noindex>
+  <meta slot="head" name="referrer" content="no-referrer" />
+  <PageHeader eyebrow="Your order" title={order ? `Order ${order.reference}` : 'Order not found'} />
+  <section class="container-x section-y oc">
+    {order && headline ? (
+      <>
+        <StatusCard headline={headline} />
+        <OrderDetails order={order} />
+        <p class="oc-note">
+          Keep this page's link to check your order later, or use{' '}
+          <a href="/track-order">Track order</a> with your reference and the email or phone number
+          you used.
+        </p>
+        <div class="oc-actions">
+          <Button href="/shop" variant="secondary">
+            Continue shopping
+          </Button>
+        </div>
+        {headline.poll && <div data-poll hidden />}
+      </>
+    ) : (
+      <div class="oc-missing">
+        <p>
+          We couldn't find an order for this link. It may be incomplete — check the link in your
+          message, or look it up with your details.
+        </p>
+        <Button href="/track-order">Track an order</Button>
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  import { getCart } from '@/lib/cart/store';
+
+  const url = new URL(location.href);
+  if (url.searchParams.get('placed') === '1') {
+    getCart().clear();
+    url.searchParams.delete('placed');
+    history.replaceState(null, '', url);
+  }
+  // While "confirming", re-check every 5 s for up to 2 minutes.
+  if (document.querySelector('[data-poll]')) {
+    const n = Number(sessionStorage.getItem('lf-oc-poll') ?? '0');
+    if (n < 24) {
+      sessionStorage.setItem('lf-oc-poll', String(n + 1));
+      setTimeout(() => location.reload(), 5000);
+    }
+  } else {
+    sessionStorage.removeItem('lf-oc-poll');
+  }
+</script>
+
+<style>
+  .oc {
+    display: grid;
+    gap: 2rem;
+    max-width: 860px;
+  }
+  .oc-note {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+  .oc-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .oc-missing {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    max-width: 40rem;
+  }
+</style>

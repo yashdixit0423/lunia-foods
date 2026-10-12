@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+---
+
+<BaseLayout title="Your bag" noindex canonicalPath="/cart">
+  <PageHeader eyebrow="Bag" title="Your bag" />
+  <section class="container-x section-y cart-page">
+    <cart-view mode="page">
+      <p class="cart-loading">Loading your bag…</p>
+      <noscript>
+        <p>
+          Your bag needs JavaScript. Please enable it, or <a href="/contact">contact us</a> to
+          order.
+        </p>
+      </noscript>
+    </cart-view>
+  </section>
+</BaseLayout>
+
+<script>
+  import '@/scripts/cart-view';
+</script>
+
+<style>
+  .cart-page {
+    max-width: 820px;
+  }
+  /* Reserve space while the bag renders client-side, so the footer doesn't jump (CLS). */
+  .cart-page :global(cart-view) {
+    min-height: 70vh;
+  }
+  .cart-loading {
+    color: var(--muted);
+  }
+</style>

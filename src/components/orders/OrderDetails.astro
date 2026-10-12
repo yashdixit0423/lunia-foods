@@ -1,0 +1,197 @@
+---
+import { formatINR } from '@/lib/money';
+import { eventLabel, formatAddress, fulfilmentLabel, type OrderView } from '@/lib/orders';
+
+interface Props {
+  order: OrderView;
+}
+const { order } = Astro.props;
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+const tb = order.tax_breakdown;
+const taxText =
+  tb.type === 'intra'
+    ? `CGST ${formatINR(tb.cgst_paise ?? 0)} + SGST ${formatINR(tb.sgst_paise ?? 0)}`
+    : tb.type === 'inter'
+      ? `IGST ${formatINR(tb.igst_paise ?? 0)}`
+      : formatINR(tb.gst_paise ?? order.tax_paise);
+---
+
+<div class="od">
+  <dl class="od-meta">
+    <div>
+      <dt>Order reference</dt>
+      <dd class="tabular">{order.reference}</dd>
+    </div>
+    <div>
+      <dt>Placed</dt>
+      <dd>{when(order.created_at)}</dd>
+    </div>
+    <div>
+      <dt>Payment</dt>
+      <dd>{order.payment_method === 'cod' ? 'Cash on delivery' : 'Online (Razorpay)'}</dd>
+    </div>
+    <div>
+      <dt>Delivery</dt>
+      <dd>
+        {fulfilmentLabel(order.fulfilment_status)}
+        {order.tracking_ref && ` · Tracking ${order.tracking_ref}`}
+      </dd>
+    </div>
+  </dl>
+
+  <section aria-labelledby="od-items">
+    <h2 id="od-items" class="od-h">
+      Items
+    </h2>
+    <ul class="od-items">
+      {order.items.map((i) => (
+        <li>
+          <span>
+            {i.product_name}{' '}
+            <span class="od-muted">
+              · {i.variant_label} × {i.qty}
+            </span>
+          </span>
+          <span class="tabular">{formatINR(i.line_total_paise)}</span>
+        </li>
+      ))}
+    </ul>
+    <dl class="od-totals">
+      <div>
+        <dt>Subtotal</dt>
+        <dd class="tabular">{formatINR(order.subtotal_paise)}</dd>
+      </div>
+      {order.discount_paise > 0 && (
+        <div>
+          <dt>Discount{order.coupon_code && ` (${order.coupon_code})`}</dt>
+          <dd class="tabular">−{formatINR(order.discount_paise)}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Delivery</dt>
+        <dd class="tabular">{order.shipping_paise ? formatINR(order.shipping_paise) : 'Free'}</dd>
+      </div>
+      <div class="od-tax">
+        <dt>Includes GST</dt>
+        <dd class="tabular">{taxText}</dd>
+      </div>
+      <div class="od-total">
+        <dt>Total</dt>
+        <dd class="tabular">{formatINR(order.total_paise)}</dd>
+      </div>
+    </dl>
+  </section>
+
+  {order.shipping_address && (
+    <section aria-labelledby="od-address">
+      <h2 id="od-address" class="od-h">
+        Delivery address
+      </h2>
+      <address class="od-address">
+        {formatAddress(order.shipping_address).map((l) => (
+          <span>{l}</span>
+        ))}
+      </address>
+      {order.email && <p class="od-muted">Updates go to {order.email}</p>}
+    </section>
+  )}
+
+  {order.events.length > 0 && (
+    <section aria-labelledby="od-timeline">
+      <h2 id="od-timeline" class="od-h">
+        Timeline
+      </h2>
+      <ol class="od-timeline">
+        {order.events.map((e) => (
+          <li>
+            <span>{eventLabel(e.type)}</span>
+            <time datetime={e.created_at} class="od-muted">
+              {when(e.created_at)}
+            </time>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+</div>
+
+<style>
+  .od {
+    display: grid;
+    gap: 2rem;
+  }
+  .od-meta {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    padding: 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+  }
+  .od-meta dt,
+  .od-totals dt {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .od-meta dd {
+    font-weight: 600;
+  }
+  .od-h {
+    font-size: var(--text-h3);
+    margin-bottom: 1rem;
+  }
+  .od-items {
+    display: grid;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .od-items li,
+  .od-totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .od-totals {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1rem;
+  }
+  .od-tax {
+    font-size: var(--text-small);
+  }
+  .od-total {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+  .od-total dt {
+    color: var(--ink);
+  }
+  .od-address {
+    display: grid;
+    font-style: normal;
+  }
+  .od-muted {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+  .od-timeline {
+    display: grid;
+    gap: 0.75rem;
+    border-left: 1px solid var(--gold);
+    padding-left: 1.25rem;
+  }
+  .od-timeline li {
+    display: grid;
+  }
+</style>
