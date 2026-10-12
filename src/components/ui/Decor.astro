@@ -1,0 +1,26 @@
+---
+// Purely decorative artwork (pack engravings) as a CSS background: no alt text,
+// not announced, and never the LCP candidate.
+import { getImage, type ImageSlug } from '@/lib/images';
+
+interface Props {
+  slug: ImageSlug;
+  class?: string;
+}
+const { slug, class: className } = Astro.props;
+const entry = getImage(slug);
+const v = entry.variants.at(-1);
+const style = v
+  ? `background-image:url('${v.webp}');background-image:image-set(url('${v.avif}') type('image/avif'),url('${v.webp}') type('image/webp'));aspect-ratio:${entry.width}/${entry.height}`
+  : '';
+---
+
+<div class:list={['decor', className]} style={style} aria-hidden="true"></div>
+
+<style>
+  .decor {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+</style>

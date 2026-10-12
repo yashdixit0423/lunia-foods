@@ -1,0 +1,48 @@
+---
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  id?: string;
+  intro?: string;
+  align?: 'start' | 'center';
+  tone?: 'default' | 'on-dark';
+}
+const { eyebrow, title, id, intro, align = 'start', tone = 'default' } = Astro.props;
+---
+
+<div class:list={['heading', align === 'center' && 'heading-center']}>
+  {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
+  <h2 id={id} class:list={['heading-title', tone === 'on-dark' && 'on-dark-title']}>
+    {title}
+  </h2>
+  {intro && <p class:list={['heading-intro', tone === 'on-dark' && 'on-dark-intro']}>{intro}</p>}
+</div>
+
+<style>
+  .heading {
+    display: grid;
+    gap: 1rem;
+    max-width: 40rem;
+  }
+  .heading-center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+  .heading-title {
+    font-size: var(--text-h2);
+    line-height: 1.1;
+  }
+  .heading-intro {
+    color: var(--muted);
+    max-width: 34rem;
+  }
+  .on-dark-title {
+    color: var(--ivory);
+  }
+  .on-dark-intro {
+    color: color-mix(in srgb, var(--ivory) 82%, transparent);
+  }
+</style>

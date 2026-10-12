@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { getSettings } from '@/lib/content/settings';
+import { renderMarkdown } from '@/lib/content/markdown';
+import { getAnonServerClient } from '@/lib/supabase/server-anon';
+
+const slug = Astro.params.slug ?? '';
+const supabase = getAnonServerClient();
+const { data: page } = supabase
+  ? await supabase
+      .from('policy_pages')
+      .select('slug, title, summary, body_md, status, updated_at')
+      .eq('slug', slug)
+      .neq('status', 'archived')
+      .maybeSingle()
+  : { data: null };
+
+if (!page) return Astro.rewrite('/404');
+
+const { settings } = await getSettings();
+const isDraft = page.status !== 'published';
+const updated = new Date(page.updated_at).toLocaleDateString('en-IN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout
+  settings={settings}
+  title={page.title}
+  description={page.summary ?? page.title}
+  noindex={isDraft}
+>
+  <PageHeader eyebrow="Policies" title={page.title} intro={page.summary ?? undefined}>
+    {!isDraft && <p class="policy-updated">Last updated {updated}</p>}
+  </PageHeader>
+  <section class="section-y">
+    <div class="container-x">
+      {isDraft && (
+        <div class="draft-banner" role="note">
+          <Icon name="alert" size={20} />
+          <div>
+            <p class="draft-title">Draft — awaiting business approval</p>
+            <p>
+              This page is a template. Items in [square brackets] are still to be confirmed by Lunia
+              Foods and must not be relied on yet.
+            </p>
+          </div>
+        </div>
+      )}
+      <article class="prose-lunia" set:html={renderMarkdown(page.body_md)} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy-updated {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .draft-banner {
+    display: flex;
+    gap: 0.875rem;
+    align-items: flex-start;
+    max-width: 68ch;
+    margin-bottom: 2.5rem;
+    padding: 1rem 1.25rem;
+    background: color-mix(in srgb, var(--gold) 14%, var(--ivory));
+    border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+    border-radius: var(--radius-ui);
+    color: var(--brown-900);
+  }
+  .draft-banner :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--gold-deep);
+  }
+  .draft-title {
+    font-weight: 600;
+  }
+</style>

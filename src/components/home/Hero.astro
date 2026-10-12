@@ -1,0 +1,208 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Eyebrow from '@/components/ui/Eyebrow.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Decor from '@/components/ui/Decor.astro';
+import Picture from '@/components/ui/Picture.astro';
+import type { Settings } from '@/lib/content/settings';
+import { HERO_IMAGE_SIZES } from '@/lib/images';
+
+interface Props {
+  hero: Settings['hero'];
+  /** Featured product link only renders once the product page exists and is published. */
+  featuredAvailable: boolean;
+}
+const { hero, featuredAvailable } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container-x hero-grid">
+    <div class="hero-intro">
+      <Eyebrow>{hero.eyebrow}</Eyebrow>
+      <h1 id="hero-title" class="hero-title">
+        {hero.headline}
+      </h1>
+    </div>
+
+    <figure class="hero-visual">
+      <div class="hero-stage">
+        <div class="hero-panel" aria-hidden="true">
+          <Decor slug="lineart-field" class="hero-lineart" />
+        </div>
+        <Picture
+          slug="bhoramdev-5kg-pack"
+          alt="A 5 kg pack of Bhoramdev Chakki Fresh Atta"
+          sizes={HERO_IMAGE_SIZES}
+          priority
+          class="hero-photo"
+        />
+      </div>
+      <figcaption class="hero-caption">
+        <span class="hero-caption-rule" aria-hidden="true"></span>
+        <span lang="hi" class="deva hero-caption-hi">
+          भोरमदेव चक्की फ्रेश आटा
+        </span>
+        <span class="hero-caption-en">Bhoramdev Chakki Fresh Atta · 5 kg</span>
+      </figcaption>
+    </figure>
+
+    <p class="hero-copy">{hero.body}</p>
+
+    <div class="hero-actions">
+      <div class="hero-ctas">
+        <Button href={hero.primary_cta.href} size="lg">
+          {hero.primary_cta.label}
+        </Button>
+        <Button href={hero.secondary_cta.href} size="lg" variant="secondary">
+          {hero.secondary_cta.label}
+        </Button>
+      </div>
+      {featuredAvailable && (
+        <a href={hero.featured_href} class="hero-note">
+          {hero.featured_note}
+          <Icon name="arrow" size={16} />
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: clamp(24px, 1rem + 3vw, 88px) clamp(56px, 3rem + 4vw, 120px);
+    overflow: clip;
+  }
+  .hero-grid {
+    display: grid;
+    gap: 1.25rem;
+    /* Mobile: headline → pack image → CTA within the first screen (§3.7), copy after. */
+    grid-template-areas: 'intro' 'visual' 'actions' 'copy';
+  }
+  .hero-intro {
+    grid-area: intro;
+    display: grid;
+    gap: 1rem;
+  }
+  .hero-title {
+    font-size: var(--text-display);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    max-width: 13ch;
+    color: var(--green-900);
+  }
+  .hero-actions {
+    grid-area: actions;
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .hero-copy {
+    grid-area: copy;
+    font-size: 1.0625rem;
+    color: var(--muted);
+    max-width: 34rem;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--green-700);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--green-700) 30%, transparent);
+    text-underline-offset: 4px;
+  }
+
+  /* Visual: the real pack photo standing on a cream panel with a faint pack engraving. */
+  .hero-visual {
+    grid-area: visual;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .hero-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0 clamp(16px, 4vw, 48px) clamp(20px, 4vw, 40px);
+  }
+  .hero-panel {
+    position: absolute;
+    inset: 14% 0 0 0;
+    background: var(--cream);
+    border-radius: var(--radius-ui);
+    overflow: hidden;
+  }
+  .hero-panel :global(.hero-lineart) {
+    position: absolute;
+    left: -4%;
+    bottom: -6%;
+    width: min(58%, 320px);
+    opacity: 0.22;
+  }
+  .hero-visual :global(.hero-photo) {
+    position: relative;
+    width: min(56%, 400px);
+    aspect-ratio: 940 / 1200;
+  }
+  .hero-visual :global(.hero-photo img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-ui);
+    box-shadow: 0 30px 60px -36px rgb(41 40 32 / 0.6);
+  }
+  .hero-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .hero-caption-rule {
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+    align-self: center;
+  }
+  @media (min-width: 640px) {
+    .hero-visual :global(.hero-photo) {
+      width: min(66%, 400px);
+    }
+  }
+  .hero-caption-hi {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--brown);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-areas:
+        'intro visual'
+        'copy visual'
+        'actions visual';
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(48px, 5vw, 96px);
+      row-gap: 2rem;
+      align-items: end;
+    }
+    .hero-intro {
+      padding-top: 2rem;
+    }
+    .hero-copy,
+    .hero-actions {
+      align-self: start;
+    }
+  }
+</style>

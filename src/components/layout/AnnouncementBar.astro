@@ -1,0 +1,93 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  text: string;
+  href?: string | undefined;
+}
+const { text, href } = Astro.props;
+---
+
+<div class="announcement" data-announcement={text}>
+  <div class="container-x announcement-inner">
+    {href ? (
+      <a href={href} class="announcement-text">
+        {text}
+      </a>
+    ) : (
+      <p class="announcement-text">{text}</p>
+    )}
+    <button
+      type="button"
+      class="announcement-close"
+      aria-label="Dismiss announcement"
+      data-announcement-close
+    >
+      <Icon name="close" size={16} />
+    </button>
+  </div>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-announcement]');
+  bar?.querySelector('[data-announcement-close]')?.addEventListener('click', () => {
+    try {
+      localStorage.setItem('lf-announcement-dismissed', bar.dataset.announcement ?? '');
+    } catch {
+      /* storage unavailable: dismiss for this page view only */
+    }
+    document.documentElement.dataset.announcementHidden = '';
+  });
+</script>
+
+<style>
+  .announcement {
+    background: var(--cream);
+    color: var(--green-900);
+    border-bottom: 1px solid var(--line);
+  }
+  :global([data-announcement-hidden]) .announcement {
+    display: none;
+  }
+  .announcement-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding-right: calc(var(--gutter) + 32px);
+    padding-left: calc(var(--gutter) + 32px);
+  }
+  .announcement-text {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.35;
+    padding-block: 0.5rem;
+  }
+  a.announcement-text {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--green-900) 30%, transparent);
+    text-underline-offset: 3px;
+  }
+  .announcement-close {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-ui);
+    color: var(--green-900);
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .announcement-close:hover {
+      background: color-mix(in srgb, var(--green-900) 8%, transparent);
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+interface Props {
+  tone?: 'default' | 'on-dark';
+  class?: string;
+  as?: 'p' | 'span';
+}
+const { tone = 'default', class: className, as: Tag = 'p' } = Astro.props;
+---
+
+<Tag class:list={['eyebrow', tone === 'on-dark' && 'eyebrow-on-dark', className]}>
+  <span class="eyebrow-rule" aria-hidden="true"></span>
+  <slot />
+</Tag>
+
+<style>
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .eyebrow-rule {
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+    flex: none;
+  }
+  .eyebrow-on-dark {
+    color: var(--gold);
+  }
+</style>

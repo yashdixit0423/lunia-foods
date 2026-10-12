@@ -9,7 +9,7 @@ export const DERIVED_DIR = 'assets/derived';
  *   slug: string;
  *   source: string;            // path relative to repo root
  *   purpose: string;
- *   kind: 'product' | 'editorial' | 'mood' | 'logo' | 'future-catalogue';
+ *   kind: 'product' | 'editorial' | 'mood' | 'logo' | 'decor' | 'future-catalogue';
  *   interim?: boolean;         // placeholder until the owner supplies a proper asset
  *   alpha?: boolean;           // keep transparency (logo)
  *   widths?: number[];
@@ -27,6 +27,24 @@ export const IMAGE_SOURCES = [
     interim: true,
     alpha: true,
     widths: [192, 384],
+  },
+  {
+    slug: 'lineart-farm',
+    source: `${DERIVED_DIR}/lineart-farm.png`,
+    purpose:
+      'Decorative farmhouse engraving lifted from the pack artwork (image I), recoloured to one ink.',
+    kind: 'decor',
+    alpha: true,
+    widths: [232],
+  },
+  {
+    slug: 'lineart-field',
+    source: `${DERIVED_DIR}/lineart-field.png`,
+    purpose:
+      'Decorative wheat-field engraving lifted from the pack artwork (image I), recoloured to one ink.',
+    kind: 'decor',
+    alpha: true,
+    widths: [232],
   },
   {
     slug: 'bhoramdev-5kg-pack',
@@ -61,6 +79,13 @@ export const IMAGE_SOURCES = [
     slug: 'bhoramdev-flour-bowl',
     source: `${REFERENCE_DIR}/PHOTO-2026-10-12-13-30-47.jpg`,
     purpose: 'Advert, flour bowl + wheat on dark wood (image E). Editorial/brand mood.',
+    kind: 'mood',
+  },
+  {
+    slug: 'flour-bowl-crop',
+    source: `${DERIVED_DIR}/flour-bowl-crop.jpg`,
+    purpose:
+      'Text-free crop of image E (flour bowl, grain, sack). Editorial mood for the story section. AI-generated advert imagery.',
     kind: 'mood',
   },
   {

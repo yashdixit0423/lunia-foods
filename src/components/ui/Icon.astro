@@ -1,0 +1,58 @@
+---
+// Line icons (24px grid, 1.5 stroke). Decorative unless `label` is given.
+const PATHS = {
+  label: [
+    'M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z',
+    'M7.5 7.5h.01',
+  ],
+  bag: ['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z', 'M3 6h18', 'M16 10a4 4 0 0 1-8 0'],
+  chat: ['M7.9 20A9 9 0 1 0 4 16.1L2 22Z'],
+  search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z', 'm21 21-4.3-4.3'],
+  user: ['M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z', 'M20 21a8 8 0 0 0-16 0'],
+  menu: ['M4 7h16', 'M4 12h16', 'M4 17h16'],
+  close: ['M18 6 6 18', 'm6 6 12 12'],
+  arrow: ['M5 12h14', 'm13 6 6 6-6 6'],
+  mail: [
+    'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+    'm22 7-10 6L2 7',
+  ],
+  check: ['M20 6 9 17l-5-5'],
+  alert: [
+    'M12 9v4',
+    'M12 17h.01',
+    'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
+  ],
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+interface Props {
+  name: IconName;
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 20, label, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {PATHS[name].map((d) => (
+    <path d={d} />
+  ))}
+</svg>

@@ -1,0 +1,42 @@
+---
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string | undefined;
+}
+const { eyebrow, title, intro } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="container-x page-header-inner">
+    {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+    <h1 class="page-title">{title}</h1>
+    {intro && <p class="page-intro">{intro}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    padding-block: clamp(40px, 2rem + 4vw, 104px) clamp(32px, 1.5rem + 2vw, 64px);
+    border-bottom: 1px solid var(--line);
+  }
+  .page-header-inner {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .page-title {
+    font-size: var(--text-display);
+    line-height: 1.04;
+    color: var(--green-900);
+    max-width: 18ch;
+  }
+  .page-intro {
+    font-size: 1.125rem;
+    color: var(--muted);
+    max-width: 40rem;
+  }
+</style>

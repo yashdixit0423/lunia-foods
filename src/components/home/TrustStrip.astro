@@ -1,0 +1,75 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import type { Settings } from '@/lib/content/settings';
+
+interface Props {
+  items: Settings['trust']['items'];
+}
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="trust" aria-label="Why shop with us">
+    <ul class="container-x trust-list">
+      {items.map((item, i) => (
+        <li class="trust-item reveal" style={`--reveal-i:${i}`}>
+          <Icon name={item.icon} size={22} class="trust-icon" />
+          <div>
+            <p class="trust-title">{item.title}</p>
+            <p class="trust-body">{item.body}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .trust {
+    border-block: 1px solid var(--line);
+    background: var(--white);
+  }
+  .trust-list {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .trust-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.5rem 0;
+  }
+  .trust-item + .trust-item {
+    border-top: 1px solid var(--line);
+  }
+  .trust-item :global(.trust-icon) {
+    flex: none;
+    color: var(--green-700);
+    margin-top: 2px;
+  }
+  .trust-title {
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .trust-body {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  @media (min-width: 768px) {
+    .trust-list {
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    }
+    .trust-item {
+      padding: 2rem clamp(1rem, 2.5vw, 2.5rem);
+    }
+    .trust-item:first-child {
+      padding-left: 0;
+    }
+    .trust-item + .trust-item {
+      border-top: 0;
+      /* thin gold divider (§3.7) */
+      border-left: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+    }
+  }
+</style>

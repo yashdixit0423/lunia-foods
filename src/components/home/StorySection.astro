@@ -1,0 +1,94 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Decor from '@/components/ui/Decor.astro';
+import Picture from '@/components/ui/Picture.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { Settings } from '@/lib/content/settings';
+
+interface Props {
+  story: Settings['story'];
+}
+const { story } = Astro.props;
+---
+
+<section class="story section-y" aria-labelledby="story-title">
+  <div class="container-x story-grid">
+    <div class="story-media reveal">
+      {story.show_gate_photo ? (
+        <Picture
+          slug="facility-gate"
+          alt="The Lunia Foods facility entrance gate"
+          sizes="(min-width: 1024px) 40vw, 92vw"
+          class="story-photo"
+        />
+      ) : (
+        <Picture
+          slug="flour-bowl-crop"
+          alt="A wooden bowl of wheat flour beside scattered wheat grains"
+          sizes="(min-width: 1024px) 40vw, 92vw"
+          class="story-photo"
+        />
+      )}
+    </div>
+    <div class="story-copy reveal" style="--reveal-i:1">
+      <SectionHeading eyebrow={story.eyebrow} title={story.headline} id="story-title" />
+      <div class="story-body">
+        {story.body.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+      <Button href="/our-story" variant="secondary">
+        Read our story
+      </Button>
+    </div>
+    <Decor slug="lineart-farm" class="story-ornament" />
+  </div>
+</section>
+
+<style>
+  .story-grid {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .story-media :global(.story-photo img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-ui);
+  }
+  .story-copy {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .story-body {
+    display: grid;
+    gap: 1rem;
+    color: var(--muted);
+    max-width: 34rem;
+  }
+  :global(.story-ornament) {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .story-grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+      gap: clamp(48px, 7vw, 120px);
+    }
+    .story-media {
+      max-width: 480px;
+    }
+    .story-grid :global(.story-ornament) {
+      display: block;
+      position: absolute;
+      right: 0;
+      bottom: -24px;
+      width: 200px;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+  }
+</style>

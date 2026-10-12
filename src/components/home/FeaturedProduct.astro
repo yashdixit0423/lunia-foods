@@ -1,0 +1,126 @@
+---
+// Featured: Bhoramdev (§3.7 #6). Renders the product's real variants when the
+// catalogue has a published product; otherwise an honest "not yet on sale" panel.
+import Button from '@/components/ui/Button.astro';
+import Eyebrow from '@/components/ui/Eyebrow.astro';
+import Picture from '@/components/ui/Picture.astro';
+import type { ProductCardView } from '@/lib/catalog/types';
+
+interface Props {
+  product: ProductCardView | null;
+}
+const { product } = Astro.props;
+---
+
+<section class="featured section-y" aria-labelledby="featured-title">
+  <div class="container-x">
+    <div class="featured-panel on-dark">
+      <div class="featured-media reveal">
+        <Picture
+          slug="bhoramdev-5kg-facility"
+          alt="A 5 kg pack of Bhoramdev Chakki Fresh Atta at the packing facility"
+          sizes="(min-width: 1024px) 36vw, 88vw"
+          class="featured-photo"
+        />
+      </div>
+      <div class="featured-copy reveal" style="--reveal-i:1">
+        <Eyebrow tone="on-dark">Featured</Eyebrow>
+        <h2 id="featured-title" class="featured-title">
+          <span class="featured-brand">Bhoramdev</span>
+          <span class="featured-name">Chakki Fresh Atta</span>
+        </h2>
+        <p lang="hi" class="deva featured-hi">
+          भोरमदेव चक्की फ्रेश आटा
+        </p>
+        <p class="featured-parent">A Lunia Foods product</p>
+        <slot name="purchase">
+          {!product && (
+            <div class="featured-pending">
+              <p>
+                Online ordering for Bhoramdev opens soon. Prices and pack sizes will appear here
+                once confirmed.
+              </p>
+              <Button href="/contact?topic=bhoramdev" variant="on-dark">
+                Ask about availability
+              </Button>
+            </div>
+          )}
+        </slot>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured-panel {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    padding: clamp(20px, 4vw, 64px);
+    background: var(--brown);
+    color: color-mix(in srgb, var(--ivory) 88%, transparent);
+    border-radius: var(--radius-ui);
+    overflow: hidden;
+  }
+  .featured-panel::before {
+    /* a single gold hairline frame, like the pack's rule */
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .featured-media :global(.featured-photo img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 35%;
+    border-radius: 2px;
+  }
+  .featured-copy {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    align-content: center;
+    justify-items: start;
+  }
+  .featured-title {
+    display: grid;
+    color: var(--ivory);
+    line-height: 1.02;
+  }
+  .featured-brand {
+    font-size: var(--text-display);
+  }
+  .featured-name {
+    font-size: var(--text-h2);
+    color: var(--cream);
+  }
+  .featured-hi {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .featured-parent {
+    font-size: var(--text-small);
+    letter-spacing: 0.04em;
+    color: color-mix(in srgb, var(--ivory) 75%, transparent);
+  }
+  .featured-pending {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+    max-width: 30rem;
+  }
+  @media (min-width: 900px) {
+    .featured-panel {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      gap: clamp(40px, 6vw, 96px);
+    }
+  }
+</style>

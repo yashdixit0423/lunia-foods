@@ -1,0 +1,47 @@
+/* Lunia design tokens — PLAN.md §3.2. Raw values live here; Tailwind reads them via @theme. */
+:root {
+  --green-700: #214f32;
+  --green-900: #173a26;
+  --ivory: #f8f3e8;
+  --cream: #efe5d1;
+  --gold: #c9a451;
+  --gold-deep: #7f611f; /* gold for text/icons on ivory — #c9a451 fails contrast there */
+  --brown: #553522;
+  --brown-900: #3b2417;
+  --ink: #292820;
+  --muted: #6b675c;
+  --line: #e3d9c7;
+  --white: #ffffff;
+  --danger: #a3321f;
+  --success: #2f6b3f;
+
+  --font-serif: 'DM Serif Display', 'Iowan Old Style', Georgia, serif;
+  --font-sans:
+    'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-deva: 'Noto Sans Devanagari', 'Inter', sans-serif;
+
+  --radius-input: 2px;
+  --radius-ui: 4px;
+  --shadow-overlay: 0 24px 64px -24px rgb(23 58 38 / 0.35), 0 2px 8px rgb(23 58 38 / 0.08);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --gutter: 16px;
+  --max-content: 1240px;
+  --section-y: clamp(64px, 4rem + 4vw, 120px);
+  --header-h: 72px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+    --header-h: 80px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 48px;
+  }
+}

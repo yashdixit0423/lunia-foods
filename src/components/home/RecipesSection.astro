@@ -1,0 +1,78 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { RecipeCard } from '@/lib/content/recipes';
+
+interface Props {
+  recipes: RecipeCard[];
+}
+const { recipes } = Astro.props;
+---
+
+{recipes.length > 0 && (
+  <section class="recipes section-y" aria-labelledby="recipes-title">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="Food inspiration"
+        title="Cook something good today"
+        id="recipes-title"
+      />
+      <ul class="recipe-grid">
+        {recipes.slice(0, 3).map((r, i) => (
+          <li class="recipe-card reveal" style={`--reveal-i:${i}`}>
+            <a href={`/recipes/${r.slug}`}>
+              {r.imageUrl && (
+                <img
+                  src={r.imageUrl}
+                  alt={r.imageAlt ?? ''}
+                  width="600"
+                  height="450"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <h3>{r.title}</h3>
+              {r.totalMinutes != null && <p class="recipe-time">{r.totalMinutes} min</p>}
+              {r.summary && <p class="recipe-summary">{r.summary}</p>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .recipe-grid {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .recipe-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .recipe-card a {
+    display: grid;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+  .recipe-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-ui);
+  }
+  .recipe-card h3 {
+    font-size: var(--text-h3);
+  }
+  .recipe-time {
+    font-size: var(--text-small);
+    color: var(--gold-deep);
+    font-weight: 600;
+  }
+  .recipe-summary {
+    color: var(--muted);
+  }
+</style>

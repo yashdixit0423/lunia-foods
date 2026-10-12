@@ -1,0 +1,141 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Eyebrow from '@/components/ui/Eyebrow.astro';
+import type { Settings } from '@/lib/content/settings';
+
+interface Props {
+  newsletter: Settings['newsletter'];
+  /** Status from a no-JS submission (?newsletter=…). */
+  result?: { ok: boolean; message: string } | null;
+}
+const { newsletter, result = null } = Astro.props;
+---
+
+{newsletter.enabled && (
+  <section id="newsletter" class="newsletter section-y" aria-labelledby="newsletter-title">
+    <div class="container-x newsletter-grid">
+      <div class="newsletter-copy">
+        <Eyebrow>Newsletter</Eyebrow>
+        <h2 id="newsletter-title" class="newsletter-title">
+          {newsletter.heading}
+        </h2>
+        <p class="newsletter-body">{newsletter.body}</p>
+      </div>
+      <form
+        class="newsletter-form"
+        method="post"
+        action="/api/newsletter"
+        data-enhance
+        novalidate={false}
+      >
+        <div class="newsletter-row">
+          <label for="newsletter-email" class="sr-only">
+            Email address
+          </label>
+          <input
+            id="newsletter-email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            inputmode="email"
+            placeholder="Your email address"
+            class="input"
+            aria-describedby="newsletter-email-error"
+          />
+          <Button type="submit" size="lg">
+            Subscribe
+          </Button>
+        </div>
+        <p id="newsletter-email-error" class="field-error" data-error-for="email" hidden />
+        <label class="newsletter-consent">
+          <input
+            type="checkbox"
+            name="consent"
+            required
+            aria-describedby="newsletter-consent-error"
+          />
+          <span>{newsletter.consent_text}</span>
+        </label>
+        <p id="newsletter-consent-error" class="field-error" data-error-for="consent" hidden />
+        <div class="honeypot" aria-hidden="true">
+          <label>
+            Company <input type="text" name="company" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <p
+          class="form-status"
+          role="status"
+          aria-live="polite"
+          data-form-status
+          data-tone={result ? (result.ok ? 'success' : 'error') : undefined}
+          hidden={!result}
+        >
+          {result?.message}
+        </p>
+      </form>
+    </div>
+  </section>
+)}
+
+<script>
+  import { enhanceForms } from '@/scripts/enhance-form';
+  enhanceForms();
+</script>
+
+<style>
+  .newsletter {
+    border-top: 1px solid var(--line);
+  }
+  .newsletter-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: end;
+  }
+  .newsletter-copy {
+    display: grid;
+    gap: 0.875rem;
+  }
+  .newsletter-title {
+    font-size: var(--text-h2);
+    max-width: 18ch;
+  }
+  .newsletter-body {
+    color: var(--muted);
+    max-width: 30rem;
+  }
+  .newsletter-form {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .newsletter-row {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 560px) {
+    .newsletter-row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  .newsletter-consent {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .newsletter-consent input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--green-700);
+    flex: none;
+  }
+  @media (min-width: 1024px) {
+    .newsletter-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(48px, 7vw, 120px);
+    }
+  }
+</style>

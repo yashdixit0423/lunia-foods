@@ -21,6 +21,8 @@ export default defineConfig({
     // --ignore-lock: Astro 7 otherwise defers to (or becomes) a background preview daemon.
     command: `npm run build && npm run preview -- --port ${PORT} --ignore-lock`,
     port: PORT,
+    // Astro's CSRF origin check compares against `site`, so build for this origin.
+    env: { PUBLIC_SITE_URL: `http://localhost:${PORT}` },
     reuseExistingServer: false,
     timeout: 120_000,
   },

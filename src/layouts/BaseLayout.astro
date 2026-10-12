@@ -1,26 +1,174 @@
 ---
-// Phase 0 shell. The full layout (header, footer, SEO head, JSON-LD) is Phase 1.
 import '@/styles/global.css';
+import AnnouncementBar from '@/components/layout/AnnouncementBar.astro';
+import Footer from '@/components/layout/Footer.astro';
+import Header from '@/components/layout/Header.astro';
+import { getSettings, type Settings } from '@/lib/content/settings';
+import { absoluteUrl, jsonLd, organizationJsonLd, pageTitle } from '@/lib/seo';
 
 interface Props {
-  title: string;
+  title?: string;
   description?: string;
+  /** Canonical path; defaults to the current path without query. */
+  canonicalPath?: string;
   noindex?: boolean;
+  ogImage?: string;
+  /** Preload the LCP image (AVIF srcset). */
+  preloadImage?: { srcset: string; sizes: string } | undefined;
+  /** Pass settings when the page already loaded them, to avoid a second query. */
+  settings?: Settings;
+  jsonLdExtra?: unknown[];
 }
 
-const { title, description, noindex = false } = Astro.props;
+const {
+  title,
+  description = 'Lunia Foods — everyday food essentials rooted in Indian food traditions. Featuring Bhoramdev Chakki Fresh Atta.',
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  ogImage = '/og-default.jpg',
+  preloadImage,
+  jsonLdExtra = [],
+} = Astro.props;
+
+const settings = Astro.props.settings ?? (await getSettings()).settings;
+const fullTitle = pageTitle(title);
+const canonical = absoluteUrl(canonicalPath, Astro.site);
+const org = organizationJsonLd(
+  Astro.site,
+  settings.business,
+  settings.socials.items.map((s) => s.href),
+);
+const announcement = settings.announcement;
 ---
 
 <!doctype html>
 <html lang="en-IN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#F8F3E8" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lunia Foods" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteUrl(ogImage, Astro.site)} />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteUrl(ogImage, Astro.site)} />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Only the two critical fonts are preloaded (PLAN §3.3). -->
+    <link
+      rel="preload"
+      href="/fonts/dm-serif-display-latin-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadImage && (
+      <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        imagesrcset={preloadImage.srcset}
+        imagesizes={preloadImage.sizes}
+        fetchpriority="high"
+      />
+    )}
+
+    <script
+      is:inline
+      define:vars={{ announcementText: announcement.enabled ? announcement.text : '' }}
+    >
+      // Before first paint: enable reveal styles and restore a dismissed announcement (no flash, no CLS).
+      document.documentElement.classList.add('js');
+      try {
+        if (
+          announcementText &&
+          localStorage.getItem('lf-announcement-dismissed') === announcementText
+        ) {
+          document.documentElement.dataset.announcementHidden = '';
+        }
+      } catch {
+        /* storage blocked: show the announcement */
+      }
+    </script>
+    <script type="application/ld+json" set:html={jsonLd(org)} />
+    {jsonLdExtra.map((data) => (
+      <script type="application/ld+json" set:html={jsonLd(data)} />
+    ))}
+    <slot name="head" />
   </head>
   <body>
-    <slot />
+    <a href="#main" class="skip-link">
+      Skip to content
+    </a>
+    {announcement.enabled && announcement.text && (
+      <AnnouncementBar text={announcement.text} href={announcement.href} />
+    )}
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer business={settings.business} socials={settings.socials.items} />
+
+    <script>
+      // One-time section reveals (§3.5). Content is visible without JS; `.js` gates the hidden state.
+      const items = document.querySelectorAll<HTMLElement>('.reveal');
+      if (items.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
   </body>
 </html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: var(--gutter);
+    top: 0.5rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--green-900);
+    color: var(--ivory);
+    border-radius: var(--radius-ui);
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

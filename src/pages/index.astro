@@ -1,14 +1,47 @@
 ---
-// Phase 0 foundation shell — replaced by the homepage in Phase 1.
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import FeaturedProduct from '@/components/home/FeaturedProduct.astro';
+import Hero from '@/components/home/Hero.astro';
+import Newsletter from '@/components/home/Newsletter.astro';
+import PromiseSection from '@/components/home/PromiseSection.astro';
+import RecipesSection from '@/components/home/RecipesSection.astro';
+import StorySection from '@/components/home/StorySection.astro';
+import TrustStrip from '@/components/home/TrustStrip.astro';
+import { getPublishedRecipes } from '@/lib/content/recipes';
+import { getSettings } from '@/lib/content/settings';
+import { getImage, HERO_IMAGE_SIZES, srcset } from '@/lib/images';
+
+const [{ settings }, recipes] = await Promise.all([getSettings(), getPublishedRecipes()]);
+
+const statusParam = Astro.url.searchParams.get('newsletter');
+const NEWSLETTER_MESSAGES: Record<string, { ok: boolean; message: string }> = {
+  subscribed: { ok: true, message: "You're subscribed. Thank you!" },
+  resubscribed: { ok: true, message: "Welcome back — you're subscribed again." },
+  already_subscribed: { ok: true, message: "You're already on our list. Thank you!" },
+  invalid: { ok: false, message: 'Please enter a valid email address and tick the consent box.' },
+  rate_limited: {
+    ok: false,
+    message: 'Too many sign-ups right now. Please try again in a few minutes.',
+  },
+  unavailable: {
+    ok: false,
+    message: "Sorry, we couldn't sign you up just now. Please try again later.",
+  },
+};
+const newsletterResult = statusParam ? (NEWSLETTER_MESSAGES[statusParam] ?? null) : null;
+const hero = getImage('bhoramdev-5kg-pack');
 ---
 
-<BaseLayout title="Lunia Foods — in development" noindex>
-  <main class="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-3 px-4">
-    <p class="text-sm tracking-widest text-neutral-500 uppercase">Lunia Foods</p>
-    <h1 class="text-3xl font-semibold">Site in development</h1>
-    <p class="text-neutral-600">
-      This is the project foundation build. The storefront is not live yet.
-    </p>
-  </main>
+<BaseLayout
+  settings={settings}
+  canonicalPath="/"
+  preloadImage={{ srcset: srcset(hero, 'avif'), sizes: HERO_IMAGE_SIZES }}
+>
+  <Hero hero={settings.hero} featuredAvailable={false} />
+  <TrustStrip items={settings.trust.items} />
+  <FeaturedProduct product={null} />
+  <StorySection story={settings.story} />
+  <PromiseSection items={settings.promise.items} />
+  <RecipesSection recipes={recipes} />
+  <Newsletter newsletter={settings.newsletter} result={newsletterResult} />
 </BaseLayout>

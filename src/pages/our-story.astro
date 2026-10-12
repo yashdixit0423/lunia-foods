@@ -1,0 +1,219 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Picture from '@/components/ui/Picture.astro';
+import PromiseSection from '@/components/home/PromiseSection.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { getSettings } from '@/lib/content/settings';
+import { getImage, srcset } from '@/lib/images';
+
+const { settings } = await getSettings();
+const { story } = settings;
+const LEAD_SIZES = '(min-width: 1024px) 42vw, 92vw';
+const lead = getImage('bhoramdev-5kg-facility');
+---
+
+<BaseLayout
+  settings={settings}
+  title="Our Story"
+  description="Lunia Foods makes everyday food essentials rooted in Indian food traditions, starting with Bhoramdev Chakki Fresh Atta."
+  preloadImage={{ srcset: srcset(lead, 'avif'), sizes: LEAD_SIZES }}
+>
+  <PageHeader eyebrow={story.eyebrow} title={story.headline} />
+
+  <section class="section-y">
+    <div class="container-x story-page-grid">
+      <figure class="story-figure">
+        <Picture
+          slug="bhoramdev-5kg-facility"
+          alt="A 5 kg pack of Bhoramdev Chakki Fresh Atta on the packing floor, with a steel hopper behind it"
+          sizes={LEAD_SIZES}
+          priority
+        />
+        <figcaption>Bhoramdev Chakki Fresh Atta on the packing floor.</figcaption>
+      </figure>
+      <div class="story-text">
+        {story.body.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {story.show_gate_photo && (
+    <section class="section-y gate">
+      <div class="container-x">
+        <Picture
+          slug="facility-gate"
+          alt="The entrance gate of the Lunia Foods facility"
+          sizes="(min-width: 1024px) 60vw, 92vw"
+        />
+      </div>
+    </section>
+  )}
+
+  <section class="section-y architecture" aria-labelledby="architecture-title">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="How our brands fit together"
+        title="One family of food essentials"
+        id="architecture-title"
+        intro="Lunia Foods is the parent brand. Each product brand sits within a category of everyday staples."
+      />
+      <ol class="tree">
+        <li class="tree-node tree-parent">
+          <span class="tree-label">Parent brand</span>
+          <span class="tree-name">Lunia Foods</span>
+        </li>
+        <li class="tree-node">
+          <span class="tree-label">Category</span>
+          <span class="tree-name">Atta &amp; wheat flour</span>
+          <span class="tree-note">More everyday staples will follow.</span>
+        </li>
+        <li class="tree-node">
+          <span class="tree-label">Product brand</span>
+          <span class="tree-name">Bhoramdev</span>
+          <span class="tree-note">
+            <span lang="hi" class="deva">
+              भोरमदेव
+            </span>{' '}
+            Chakki Fresh Atta
+          </span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <PromiseSection items={settings.promise.items} />
+
+  <section class="section-y">
+    <div class="container-x story-cta">
+      <h2>Ready to stock your kitchen?</h2>
+      <div class="story-cta-actions">
+        <Button href="/shop" size="lg">
+          Explore Our Products
+        </Button>
+        <Button href="/contact" size="lg" variant="secondary">
+          Contact us
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .story-page-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .story-figure {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .story-figure :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: var(--radius-ui);
+  }
+  .story-figure figcaption {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+  .story-text {
+    display: grid;
+    gap: 1.25rem;
+    font-size: 1.125rem;
+    max-width: 36rem;
+  }
+  .story-text p:first-child {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    line-height: 1.35;
+    color: var(--green-900);
+  }
+  @media (min-width: 1024px) {
+    .story-page-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      gap: clamp(48px, 7vw, 120px);
+    }
+    .story-text {
+      padding-top: 3rem;
+    }
+  }
+  .gate :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-ui);
+  }
+  .architecture {
+    border-top: 1px solid var(--line);
+  }
+  .tree {
+    display: grid;
+    gap: 0;
+    margin-top: 2.5rem;
+    max-width: 44rem;
+  }
+  .tree-node {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem 0 1.25rem 2rem;
+    border-left: 1px solid var(--gold);
+  }
+  .tree-node::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 1.75rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ivory);
+    border: 1px solid var(--gold-deep);
+  }
+  .tree-node + .tree-node {
+    margin-left: clamp(1rem, 4vw, 3rem);
+  }
+  .tree-node + .tree-node + .tree-node {
+    margin-left: clamp(2rem, 8vw, 6rem);
+  }
+  .tree-label {
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+  .tree-name {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    color: var(--green-900);
+  }
+  .tree-note {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+  .tree-parent .tree-name {
+    font-size: var(--text-h2);
+  }
+  .story-cta {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .story-cta h2 {
+    font-size: var(--text-h2);
+  }
+  .story-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Decor from '@/components/ui/Decor.astro';
+
+Astro.response.status = 404;
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="section-y nf">
+    <div class="container-x nf-grid">
+      <div class="nf-copy">
+        <p class="nf-code">404</p>
+        <h1 class="nf-title">We couldn't find that page.</h1>
+        <p class="nf-body">
+          It may have moved, or the link may be mistyped. Try a search, or head somewhere useful
+          below.
+        </p>
+        <form action="/shop" method="get" role="search" class="nf-search">
+          <label for="nf-q" class="sr-only">
+            Search products
+          </label>
+          <input id="nf-q" name="q" type="search" class="input" placeholder="Search products" />
+          <Button type="submit" variant="primary">
+            <Icon name="search" size={18} /> Search
+          </Button>
+        </form>
+        <ul class="nf-links">
+          <li>
+            <a href="/">Home</a>
+          </li>
+          <li>
+            <a href="/shop">Shop all products</a>
+          </li>
+          <li>
+            <a href="/our-story">Our Story</a>
+          </li>
+          <li>
+            <a href="/contact">Contact us</a>
+          </li>
+        </ul>
+      </div>
+      <Decor slug="lineart-farm" class="nf-art" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  .nf-copy {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 36rem;
+  }
+  .nf-code {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--gold-deep);
+  }
+  .nf-title {
+    font-size: var(--text-h2);
+    color: var(--green-900);
+  }
+  .nf-body {
+    color: var(--muted);
+  }
+  .nf-search {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 480px) {
+    .nf-search {
+      grid-template-columns: 1fr auto;
+    }
+  }
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .nf-links a {
+    color: var(--green-700);
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+  .nf-grid :global(.nf-art) {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .nf-grid {
+      grid-template-columns: 1fr auto;
+    }
+    .nf-grid :global(.nf-art) {
+      display: block;
+      width: 260px;
+      opacity: 0.35;
+    }
+  }
+</style>

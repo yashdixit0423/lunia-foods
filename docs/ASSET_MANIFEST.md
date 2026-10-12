@@ -28,6 +28,14 @@ step also gets a variant at its native width. Every WebP variant is ≤ 150 KB, 
 | `lunia-maida-500g-front`  | `WhatsApp … 13.30.46.jpeg` (J)                         | future-catalogue | 1088×1600 | 480, 768, 1088       | Maida product (unpublished)    | Render mockup. Colour differs from dieline N                                |
 | `lunia-poha-1kg-front`    | `WhatsApp … 13.30.45 (3).jpeg` (K)                     | future-catalogue | 1965×2560 | 480–1600             | Poha product (unpublished)     | Render mockup                                                               |
 
+## Other generated files (public/)
+
+| File                                                     | Built from                                                 | Use                                                                                                     |
+| -------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `favicon-32.png`, `apple-touch-icon.png`, `icon-512.png` | Leaf mark from the interim logo crop, on ivory             | Favicons and the Organization JSON-LD logo. ⚠️ Interim, replace when the vector logo arrives            |
+| `og-default.jpg` (1200×630)                              | Interim logo + `bhoramdev-5kg-pack` crop on cream          | Default social share image                                                                              |
+| `fonts/*.woff2`                                          | `@fontsource` packages (OFL), see `scripts/copy-fonts.mjs` | Self-hosted DM Serif Display (latin), Inter variable (latin), Noto Sans Devanagari 600 (Devanagari + ₹) |
+
 ## Reference only (not published)
 
 | File                           | PLAN id                      | Why kept                                                                  |

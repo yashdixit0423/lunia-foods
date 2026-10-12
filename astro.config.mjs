@@ -1,14 +1,21 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
+import node from '@astrojs/node';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
-// Hosting adapter (Vercel vs Cloudflare) is an open decision (PLAN.md §8.5).
-// Until it is chosen the site builds as static output; on-demand SSR routes
-// arrive with the adapter in Phase 1/2.
+// Public pages are server-rendered on demand (PLAN §2.1) so admin edits show up
+// without a rebuild. The Node adapter runs locally and in any Node host; the
+// final host (Vercel vs Cloudflare, PLAN §8.5) is still open and swapping the
+// adapter is a config-only change.
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL ?? 'http://localhost:4321',
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
   integrations: [react()],
+  // Inline page CSS: removes the render-blocking stylesheet request on first visit
+  // (Lighthouse est. ~690 ms on simulated mobile). Pages are small enough for this.
+  build: { inlineStylesheets: 'always' },
   vite: {
     plugins: [tailwindcss()],
   },

@@ -25,4 +25,10 @@ language sql stable as $$
 $$;
 
 grant usage on schema auth, extensions, public to anon, authenticated, service_role;
+
+-- Supabase grants table/function/sequence privileges on public to the API roles by
+-- default and relies on RLS. Mirror that so revokes/policies are tested realistically.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;

@@ -1,0 +1,356 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import Logo from './Logo.astro';
+import { isActive, PRIMARY_NAV } from './nav';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header" data-header>
+  <div class="container-x header-row">
+    <a href="/" class="header-logo" aria-label="Lunia Foods home">
+      <Logo height={48} class="header-logo-img" />
+    </a>
+
+    <nav class="header-nav" aria-label="Primary">
+      <ul>
+        {PRIMARY_NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/shop#search" class="icon-btn hide-mobile" aria-label="Search products">
+        <Icon name="search" />
+      </a>
+      <a href="/account" class="icon-btn hide-mobile" aria-label="Your account">
+        <Icon name="user" />
+      </a>
+      <a href="/cart" class="icon-btn" aria-label="Shopping bag" data-cart-link>
+        <Icon name="bag" />
+        <span class="bag-count" data-cart-count hidden></span>
+      </a>
+      <button
+        type="button"
+        class="icon-btn show-mobile"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-nav-open
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="mobile-nav" class="drawer" aria-label="Menu" data-nav-drawer>
+  <div class="drawer-head">
+    <Logo height={40} />
+    <button type="button" class="icon-btn" aria-label="Close menu" data-nav-close>
+      <Icon name="close" size={22} />
+    </button>
+  </div>
+  <nav aria-label="Mobile primary">
+    <ul class="drawer-links">
+      {PRIMARY_NAV.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <ul class="drawer-secondary">
+    <li>
+      <a href="/shop#search">
+        <Icon name="search" size={18} /> Search
+      </a>
+    </li>
+    <li>
+      <a href="/account">
+        <Icon name="user" size={18} /> Account
+      </a>
+    </li>
+    <li>
+      <a href="/cart">
+        <Icon name="bag" size={18} /> Bag
+      </a>
+    </li>
+  </ul>
+</dialog>
+
+<script>
+  // Sticky header state via a sentinel (no scroll listeners).
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) {
+    const sentinel = document.createElement('div');
+    sentinel.setAttribute('aria-hidden', 'true');
+    sentinel.style.cssText = 'position:absolute;top:0;height:1px;width:1px;';
+    document.body.prepend(sentinel);
+    new IntersectionObserver(([entry]) => {
+      header.toggleAttribute('data-scrolled', !entry?.isIntersecting);
+    }).observe(sentinel);
+  }
+
+  // Mobile drawer: native <dialog> gives focus trapping, Esc and inert background.
+  const drawer = document.querySelector<HTMLDialogElement>('[data-nav-drawer]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-nav-open]');
+  if (drawer && openBtn) {
+    openBtn.addEventListener('click', (event) => {
+      // Keyboard-initiated (detail === 0) opens instantly; pointer opens animate.
+      drawer.toggleAttribute('data-instant', event.detail === 0);
+      drawer.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+    });
+    drawer.querySelector('[data-nav-close]')?.addEventListener('click', () => drawer.close());
+    drawer.addEventListener('click', (event) => {
+      if (event.target === drawer) drawer.close(); // backdrop click
+    });
+    drawer.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus();
+    });
+    drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => drawer.close()));
+    // <dialog> makes the page inert, but Tab can still leave for the browser UI. Keep it cycling.
+    drawer.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusables = [
+        ...drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+      ];
+      const first = focusables[0];
+      const last = focusables.at(-1);
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--ivory) 94%, transparent);
+    backdrop-filter: saturate(1.2) blur(10px);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow 200ms ease;
+  }
+  .site-header[data-scrolled] {
+    box-shadow:
+      0 1px 0 var(--line),
+      0 8px 24px -20px rgb(23 58 38 / 0.35);
+  }
+  .header-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    height: var(--header-h);
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+  }
+  /* "Shrink" on scroll via transform only — the row height never changes (no layout shift). */
+  .header-logo :global(img) {
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-out);
+  }
+  .site-header[data-scrolled] .header-logo :global(img) {
+    transform: scale(0.86);
+  }
+  .header-nav ul {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  }
+  .header-nav a {
+    position: relative;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    padding-block: 0.5rem;
+  }
+  .header-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.15rem;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms var(--ease-out);
+  }
+  .header-nav a[aria-current='page'] {
+    color: var(--green-700);
+  }
+  .header-nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .header-nav a:hover::after {
+      transform: scaleX(1);
+    }
+    .icon-btn:hover {
+      background: color-mix(in srgb, var(--green-900) 7%, transparent);
+    }
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .icon-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-ui);
+    color: var(--green-900);
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+  .bag-count {
+    position: absolute;
+    top: 6px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--green-700);
+    color: var(--ivory);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .show-mobile {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .header-nav,
+    .hide-mobile {
+      display: none;
+    }
+    .show-mobile {
+      display: grid;
+    }
+    .header-row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+
+  /* Drawer */
+  .drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(86vw, 380px);
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 max(1.5rem, env(safe-area-inset-bottom));
+    border: 0;
+    background: var(--ivory);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition:
+      transform 200ms var(--ease-drawer),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .drawer[open] {
+    transform: none;
+    transition-duration: 280ms;
+  }
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(100%);
+    }
+  }
+  .drawer::backdrop {
+    background: rgb(23 58 38 / 0);
+    transition:
+      background-color 200ms ease,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .drawer[open]::backdrop {
+    background: rgb(23 58 38 / 0.4);
+  }
+  @starting-style {
+    .drawer[open]::backdrop {
+      background: rgb(23 58 38 / 0);
+    }
+  }
+  .drawer[data-instant],
+  .drawer[data-instant]::backdrop {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer::backdrop {
+      transition: none;
+    }
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-links {
+    padding: 1rem var(--gutter);
+  }
+  .drawer-links a {
+    display: block;
+    padding: 0.875rem 0;
+    font-family: var(--font-serif);
+    font-size: 1.625rem;
+    line-height: 1.2;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer-links a[aria-current='page'] {
+    color: var(--green-700);
+  }
+  .drawer-secondary {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem var(--gutter);
+  }
+  .drawer-secondary a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 44px;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--green-900);
+  }
+</style>

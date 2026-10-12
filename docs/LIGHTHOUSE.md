@@ -23,3 +23,38 @@ Notes on the baseline:
 
 **Bundle baseline:** `/` ships **0 KB of JavaScript** (HTML 0.6 KB, CSS 9.7 KB raw). `dist/_astro/client.*.js`
 (216 KB raw, 67 KB gz) is the React island runtime. It is emitted but not loaded until a page uses a `client:*` island.
+
+### Phase 1 (homepage, story, contact, policy) — 2026-10-12
+
+| Route             | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ----------------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                 | mobile  | 96   | 100  | 96             | 100 | 2.6 s | 0   | Total size was 346 KiB |
+| /                 | desktop | 100  | 100  | 96             | 100 | 0.6 s | 0   | Total size was 366 KiB |
+| /our-story        | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 251 KiB |
+| /our-story        | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 251 KiB |
+| /contact          | mobile  | 99   | 100  | 100            | 100 | 1.9 s | 0   | Total size was 133 KiB |
+| /contact          | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 133 KiB |
+| /policies/privacy | mobile  | 100  | 100  | 100            | 66  | 1.7 s | 0   | Total size was 128 KiB |
+| /policies/privacy | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 128 KiB |
+
+### Phase 1 after fixes (inline CSS, decor as CSS bg, one Devanagari weight) — 2026-10-12
+
+| Route      | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ---------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /          | mobile  | 97   | 100  | 100            | 100 | 2.4 s | 0   | Total size was 345 KiB |
+| /          | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 365 KiB |
+| /our-story | mobile  | 97   | 100  | 100            | 100 | 2.5 s | 0   | Total size was 254 KiB |
+| /our-story | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 254 KiB |
+
+### Phase 1 final — 2026-10-12
+
+| Route             | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ----------------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /                 | mobile  | 97   | 100  | 100            | 100 | 2.4 s | 0   | Total size was 345 KiB |
+| /                 | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 365 KiB |
+| /our-story        | mobile  | 97   | 100  | 100            | 100 | 2.5 s | 0   | Total size was 254 KiB |
+| /our-story        | desktop | 100  | 100  | 100            | 100 | 0.5 s | 0   | Total size was 254 KiB |
+| /contact          | mobile  | 99   | 100  | 100            | 100 | 1.9 s | 0   | Total size was 132 KiB |
+| /contact          | desktop | 100  | 100  | 100            | 100 | 0.4 s | 0   | Total size was 132 KiB |
+| /policies/privacy | mobile  | 100  | 100  | 100            | 66  | 1.6 s | 0   | Total size was 128 KiB |
+| /policies/privacy | desktop | 100  | 100  | 100            | 66  | 0.4 s | 0   | Total size was 128 KiB |

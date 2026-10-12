@@ -1,0 +1,30 @@
+---
+// Label + control + hint + error, wired with aria-describedby (§3.6 FormField).
+interface Props {
+  id: string;
+  /** Form field name; server errors are keyed by it. */
+  name: string;
+  label: string;
+  hint?: string;
+  error?: string | undefined;
+  optional?: boolean;
+  class?: string;
+}
+const { id, name, label, hint, error, optional = false, class: className } = Astro.props;
+---
+
+<div class:list={['field', className]}>
+  <label for={id} class="field-label">
+    {label}
+    {optional && <span class="field-optional">(optional)</span>}
+  </label>
+  <slot />
+  {hint && (
+    <p id={`${id}-hint`} class="field-hint">
+      {hint}
+    </p>
+  )}
+  <p id={`${id}-error`} class="field-error" data-error-for={name} hidden={!error}>
+    {error}
+  </p>
+</div>

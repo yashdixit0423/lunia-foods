@@ -1,0 +1,232 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import FormField from '@/components/forms/FormField.astro';
+import Icon from '@/components/ui/Icon.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import { getSettings } from '@/lib/content/settings';
+
+const { settings } = await getSettings();
+const { business } = settings;
+
+const TOPICS: Record<string, string> = {
+  bhoramdev: 'Bhoramdev Chakki Fresh Atta',
+  order: 'An order',
+  wholesale: 'Wholesale / bulk',
+};
+const topicKey = Astro.url.searchParams.get('topic') ?? '';
+const topic = TOPICS[topicKey] ?? '';
+
+const RESULTS: Record<string, { ok: boolean; message: string }> = {
+  sent: {
+    ok: true,
+    message:
+      "Thank you — your message has been sent. We'll reply to the contact details you gave us.",
+  },
+  invalid: {
+    ok: false,
+    message: 'Please check the form: we need your name, a message, and an email or phone number.',
+  },
+  rate_limited: {
+    ok: false,
+    message: "You've sent several messages recently. Please wait a little before sending another.",
+  },
+  unavailable: {
+    ok: false,
+    message: "Sorry, we couldn't send your message just now. Please try again later.",
+  },
+};
+const result = RESULTS[Astro.url.searchParams.get('sent') ?? ''] ?? null;
+const hasDirectContact = Boolean(business.email || business.phone);
+---
+
+<BaseLayout
+  settings={settings}
+  title="Contact"
+  description="Send Lunia Foods a message about our products or your order."
+  canonicalPath="/contact"
+>
+  <PageHeader
+    eyebrow="Contact"
+    title="We'd love to hear from you"
+    intro="Questions about a product, an order, or buying in bulk — send us a message and a member of our team will reply."
+  />
+
+  <section class="section-y">
+    <div class="container-x contact-grid">
+      <form id="contact-form" class="contact-form" method="post" action="/api/enquiry" data-enhance>
+        <p
+          class="form-status"
+          role="status"
+          aria-live="polite"
+          data-form-status
+          data-tone={result ? (result.ok ? 'success' : 'error') : undefined}
+          hidden={!result}
+        >
+          {result?.message}
+        </p>
+        {topic && <input type="hidden" name="topic" value={topic} />}
+        {topic && (
+          <p class="contact-topic">
+            About: <strong>{topic}</strong>
+          </p>
+        )}
+
+        <FormField id="contact-name" name="name" label="Your name">
+          <input
+            id="contact-name"
+            name="name"
+            class="input"
+            required
+            maxlength="120"
+            autocomplete="name"
+            aria-describedby="contact-name-error"
+          />
+        </FormField>
+        <div class="contact-row">
+          <FormField
+            id="contact-email"
+            name="email"
+            label="Email"
+            hint="We'll reply here."
+            optional
+          >
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              class="input"
+              autocomplete="email"
+              inputmode="email"
+              aria-describedby="contact-email-hint contact-email-error"
+            />
+          </FormField>
+          <FormField
+            id="contact-phone"
+            name="phone"
+            label="Mobile number"
+            hint="10-digit Indian mobile."
+            optional
+          >
+            <input
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              class="input"
+              autocomplete="tel-national"
+              inputmode="tel"
+              aria-describedby="contact-phone-hint contact-phone-error"
+            />
+          </FormField>
+        </div>
+        <p class="contact-either">Please give us at least one way to reply — email or mobile.</p>
+        <FormField id="contact-message" name="message" label="Message">
+          <textarea
+            id="contact-message"
+            name="message"
+            class="input"
+            required
+            minlength="5"
+            maxlength="4000"
+            aria-describedby="contact-message-error"
+          ></textarea>
+        </FormField>
+        <div class="honeypot" aria-hidden="true">
+          <label>
+            Company <input type="text" name="company" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <div>
+          <Button type="submit" size="lg">
+            Send message
+          </Button>
+        </div>
+      </form>
+
+      <aside class="contact-aside" aria-label="Other ways to reach us">
+        {hasDirectContact ? (
+          <div class="contact-card">
+            <h2>Reach us directly</h2>
+            {business.email && (
+              <p>
+                <Icon name="mail" size={18} />{' '}
+                <a href={`mailto:${business.email}`}>{business.email}</a>
+              </p>
+            )}
+            {business.phone && <p>{business.phone}</p>}
+            {business.hours && <p class="contact-hours">{business.hours}</p>}
+          </div>
+        ) : (
+          <div class="contact-card">
+            <h2>How we reply</h2>
+            <p>
+              Messages sent through this form go straight to our team. We'll get back to you on the
+              email address or mobile number you provide.
+            </p>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { enhanceForms } from '@/scripts/enhance-form';
+  enhanceForms();
+</script>
+
+<style>
+  .contact-grid {
+    display: grid;
+    gap: 3rem;
+  }
+  .contact-form {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 40rem;
+  }
+  .contact-row {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .contact-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .contact-either {
+    font-size: var(--text-small);
+    color: var(--muted);
+    margin-top: -0.5rem;
+  }
+  .contact-topic {
+    padding: 0.75rem 1rem;
+    background: var(--cream);
+    border-radius: var(--radius-ui);
+    font-size: 0.9375rem;
+  }
+  .contact-card {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.75rem;
+    background: var(--cream);
+    border-radius: var(--radius-ui);
+    border-top: 2px solid var(--gold);
+  }
+  .contact-card h2 {
+    font-size: var(--text-h3);
+  }
+  .contact-card p {
+    color: var(--muted);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: clamp(48px, 7vw, 120px);
+      align-items: start;
+    }
+  }
+</style>

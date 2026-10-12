@@ -1,0 +1,70 @@
+---
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { Settings } from '@/lib/content/settings';
+
+interface Props {
+  items: Settings['promise']['items'];
+}
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="promise section-y" aria-labelledby="promise-title">
+    <div class="container-x">
+      <SectionHeading
+        eyebrow="Our promise"
+        title="What you can expect from us"
+        id="promise-title"
+      />
+      <ol class="promise-list">
+        {items.map((item, i) => (
+          <li class="promise-item reveal" style={`--reveal-i:${i}`}>
+            <span class="promise-num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 class="promise-title">{item.title}</h3>
+            <p class="promise-body">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+<style>
+  .promise {
+    background: var(--cream);
+  }
+  .promise-list {
+    display: grid;
+    gap: 0;
+    margin-top: clamp(2rem, 1rem + 3vw, 4rem);
+    counter-reset: promise;
+  }
+  .promise-item {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  }
+  .promise-num {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    color: var(--gold-deep);
+    font-variant-numeric: lining-nums;
+  }
+  .promise-title {
+    font-size: var(--text-h3);
+    color: var(--green-900);
+  }
+  .promise-body {
+    color: var(--muted);
+    max-width: 30rem;
+  }
+  @media (min-width: 900px) {
+    .promise-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+</style>

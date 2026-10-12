@@ -1,0 +1,32 @@
+---
+// INTERIM logo: masked crop of the packaging lockup (docs/ASSET_MANIFEST.md).
+// Light backgrounds only. Replace with the master vector when supplied.
+import { getImage } from '@/lib/images';
+
+interface Props {
+  height?: number;
+  class?: string;
+}
+const { height = 48, class: className } = Astro.props;
+const logo = getImage('lunia-logo-interim');
+const width = Math.round((logo.width / logo.height) * height);
+const [small, large] = logo.variants;
+---
+
+<picture class={className}>
+  <source
+    type="image/avif"
+    srcset={`${small?.avif} ${small?.width}w, ${large?.avif} ${large?.width}w`}
+    sizes={`${width}px`}
+  />
+  <img
+    src={small?.webp}
+    srcset={`${small?.webp} ${small?.width}w, ${large?.webp} ${large?.width}w`}
+    sizes={`${width}px`}
+    width={width}
+    height={height}
+    alt="Lunia Foods"
+    decoding="async"
+    style={`height:${height}px;width:auto`}
+  />
+</picture>

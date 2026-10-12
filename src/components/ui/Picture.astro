@@ -1,0 +1,32 @@
+---
+import { fallbackVariant, getImage, srcset, type ImageSlug } from '@/lib/images';
+
+interface Props {
+  slug: ImageSlug;
+  alt: string;
+  sizes: string;
+  /** LCP images: eager + high priority. Everything else lazy. */
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+}
+
+const { slug, alt, sizes, priority = false, class: className, imgClass } = Astro.props;
+const entry = getImage(slug);
+const fallback = fallbackVariant(entry);
+---
+
+<picture class={className}>
+  <source type="image/avif" srcset={srcset(entry, 'avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset(entry, 'webp')} sizes={sizes} />
+  <img
+    src={fallback.webp}
+    width={entry.width}
+    height={entry.height}
+    alt={alt}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class={imgClass}
+  />
+</picture>

@@ -3,7 +3,7 @@
 E-commerce site for **Lunia Foods**, launching with **Bhoramdev Chakki Fresh Atta**.
 The approved plan is in [`PLAN.md`](PLAN.md) and progress is tracked in [`CHECKLIST.md`](CHECKLIST.md).
 
-> **Status: Phase 0 (foundations).** There is no storefront yet, and `/` is a `noindex` placeholder.
+> **Status:** Phases 0–1 done (foundations, brand and homepage). See CHECKLIST.md.
 
 ## Stack
 
@@ -24,7 +24,20 @@ npm run dev        # http://localhost:4321
 ```
 
 The app builds and runs without `.env`. Supabase-backed features detect the missing config
-(`isSupabaseConfigured()`) and stay off.
+(`isSupabaseConfigured()`) and fall back to safe defaults.
+
+### Local Supabase (development)
+
+```bash
+npx supabase start -x vector,logflare   # Docker; applies supabase/migrations
+```
+
+Write the local URL and keys into `.env.local` (git-ignored, overrides `.env`). The values come from
+`npx supabase status -o env`. Delete `.env.local` once real cloud keys are in `.env`. Studio runs at
+http://127.0.0.1:54323 and the Mailpit auth inbox at http://127.0.0.1:54324.
+
+**`PUBLIC_SITE_URL` must equal the public origin.** Astro's CSRF check rejects form POSTs whose `Origin`
+does not match `site`.
 
 ## Scripts
 

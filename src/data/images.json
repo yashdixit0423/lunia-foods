@@ -25,6 +25,42 @@
       }
     ]
   },
+  "lineart-farm": {
+    "source": "assets/derived/lineart-farm.png",
+    "kind": "decor",
+    "purpose": "Decorative farmhouse engraving lifted from the pack artwork (image I), recoloured to one ink.",
+    "interim": false,
+    "width": 232,
+    "height": 310,
+    "variants": [
+      {
+        "width": 232,
+        "height": 310,
+        "avif": "/images/lineart-farm-232.avif",
+        "webp": "/images/lineart-farm-232.webp",
+        "avifBytes": 19673,
+        "webpBytes": 27100
+      }
+    ]
+  },
+  "lineart-field": {
+    "source": "assets/derived/lineart-field.png",
+    "kind": "decor",
+    "purpose": "Decorative wheat-field engraving lifted from the pack artwork (image I), recoloured to one ink.",
+    "interim": false,
+    "width": 232,
+    "height": 330,
+    "variants": [
+      {
+        "width": 232,
+        "height": 330,
+        "avif": "/images/lineart-field-232.avif",
+        "webp": "/images/lineart-field-232.webp",
+        "avifBytes": 21074,
+        "webpBytes": 27562
+      }
+    ]
+  },
   "bhoramdev-5kg-pack": {
     "source": "assets/derived/bhoramdev-5kg-pack-interim.jpg",
     "kind": "product",
@@ -192,6 +228,32 @@
         "webp": "/images/bhoramdev-flour-bowl-1254.webp",
         "avifBytes": 68854,
         "webpBytes": 104678
+      }
+    ]
+  },
+  "flour-bowl-crop": {
+    "source": "assets/derived/flour-bowl-crop.jpg",
+    "kind": "mood",
+    "purpose": "Text-free crop of image E (flour bowl, grain, sack). Editorial mood for the story section. AI-generated advert imagery.",
+    "interim": false,
+    "width": 542,
+    "height": 894,
+    "variants": [
+      {
+        "width": 480,
+        "height": 792,
+        "avif": "/images/flour-bowl-crop-480.avif",
+        "webp": "/images/flour-bowl-crop-480.webp",
+        "avifBytes": 26083,
+        "webpBytes": 40046
+      },
+      {
+        "width": 542,
+        "height": 894,
+        "avif": "/images/flour-bowl-crop-542.avif",
+        "webp": "/images/flour-bowl-crop-542.webp",
+        "avifBytes": 31291,
+        "webpBytes": 46282
       }
     ]
   },

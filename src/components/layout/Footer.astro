@@ -1,0 +1,180 @@
+---
+import type { Settings } from '@/lib/content/settings';
+import Logo from './Logo.astro';
+
+interface Props {
+  business: Settings['business'];
+  socials: Settings['socials']['items'];
+}
+const { business, socials } = Astro.props;
+const year = new Date().getFullYear();
+
+const columns = [
+  {
+    title: 'Shop',
+    links: [
+      { label: 'All products', href: '/shop' },
+      { label: 'Atta & Flour', href: '/category/atta-wheat-flour' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'Our Story', href: '/our-story' },
+      { label: 'Contact', href: '/contact' },
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      { label: 'Track your order', href: '/track-order' },
+      { label: 'Shipping', href: '/policies/shipping' },
+      { label: 'Returns & refunds', href: '/policies/returns-and-refunds' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacy policy', href: '/policies/privacy' },
+      { label: 'Terms of use', href: '/policies/terms' },
+    ],
+  },
+];
+const hasBusiness = Boolean(
+  business.legal_name || business.address || business.fssai || business.gstin,
+);
+---
+
+<footer class="site-footer on-dark">
+  <div class="container-x footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="footer-logo-plate" aria-label="Lunia Foods home">
+        <Logo height={56} />
+      </a>
+      <p class="footer-line">Everyday food essentials, rooted in Indian food traditions.</p>
+      {socials.length > 0 && (
+        <ul class="footer-socials">
+          {socials.map((s) => (
+            <li>
+              <a href={s.href} rel="noopener me" target="_blank">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    {columns.map((col) => (
+      <nav class="footer-col" aria-label={col.title}>
+        <p class="footer-col-title">{col.title}</p>
+        <ul>
+          {col.links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+
+  <div class="container-x footer-legal">
+    {hasBusiness && (
+      <address class="footer-business">
+        {business.legal_name && <span>{business.legal_name}</span>}
+        {business.address && <span>{business.address}</span>}
+        {business.fssai && <span>FSSAI Lic. No. {business.fssai}</span>}
+        {business.gstin && <span>GSTIN {business.gstin}</span>}
+        {business.email && <a href={`mailto:${business.email}`}>{business.email}</a>}
+      </address>
+    )}
+    <p>© {year} Lunia Foods. All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--green-900);
+    color: color-mix(in srgb, var(--ivory) 86%, transparent);
+    padding-top: clamp(56px, 3rem + 3vw, 96px);
+  }
+  .footer-grid {
+    display: grid;
+    gap: 2.5rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    max-width: 22rem;
+  }
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr));
+    }
+    .footer-brand {
+      grid-column: auto;
+    }
+  }
+  /* The interim logo only works on light grounds, so it sits on an ivory plate. */
+  .footer-logo-plate {
+    justify-self: start;
+    display: inline-flex;
+    padding: 0.75rem 1rem;
+    background: var(--ivory);
+    border-radius: var(--radius-ui);
+  }
+  .footer-line {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.35;
+    color: var(--ivory);
+  }
+  .footer-col-title {
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .footer-col ul,
+  .footer-socials {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .footer-col a,
+  .footer-socials a,
+  .footer-business a {
+    font-size: 0.9375rem;
+    text-decoration: none;
+    color: inherit;
+    transition: color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .footer-col a:hover,
+    .footer-socials a:hover {
+      color: var(--ivory);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  .footer-legal {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(48px, 2rem + 3vw, 80px);
+    padding-block: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--ivory) 14%, transparent);
+    font-size: var(--text-small);
+    color: color-mix(in srgb, var(--ivory) 72%, transparent);
+  }
+  .footer-business {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-style: normal;
+  }
+</style>
