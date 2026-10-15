@@ -1,10 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router';
-import { z } from '@/lib/validation/zod';
-import images from '@/data/images.json';
+import { blocksToPlainText, parseStoredBlocks } from '@/lib/catalog/description-blocks';
 import { slugify, toPaise, toRupees } from '../format';
 import { errorMessage, sb } from '../supabase';
 import {
@@ -20,98 +19,15 @@ import {
   useConfirm,
   useToast,
 } from '../ui';
-import { PUBLIC_SUPABASE_URL } from 'astro:env/client';
-
-const money = z
-  .string()
-  .trim()
-  .refine((v) => v === '' || /^\d+(\.\d{1,2})?$/.test(v), 'Use rupees, e.g. 249 or 249.50');
-
-const variant = z
-  .object({
-    id: z.string().optional(),
-    label: z.string().trim().min(1, 'Required'),
-    sku: z
-      .string()
-      .trim()
-      .transform((s) => s.toUpperCase())
-      .pipe(z.string().regex(/^[A-Z0-9][A-Z0-9-]{1,40}$/, 'Letters, numbers and dashes')),
-    price: money.refine((v) => v !== '' && Number(v) > 0, 'Required'),
-    mrp: money,
-    hsn_code: z
-      .string()
-      .trim()
-      .refine((v) => v === '' || /^\d{4,8}$/.test(v), '4–8 digits'),
-    gst_rate_bp: z.coerce.number().int().min(0).max(2800),
-    pack_size: z
-      .string()
-      .trim()
-      .refine((v) => v === '' || Number(v) > 0, 'Positive number'),
-    unit: z.string(),
-    weight_grams: z
-      .string()
-      .trim()
-      .refine((v) => v === '' || /^\d+$/.test(v), 'Whole grams'),
-    min_qty: z.coerce.number().int().min(1),
-    max_qty: z.coerce.number().int().min(1),
-    on_hand: z.coerce.number().int().min(0, 'Can’t be negative'),
-    low_stock_threshold: z.coerce.number().int().min(0),
-    is_active: z.boolean(),
-  })
-  .superRefine((v, ctx) => {
-    if (v.mrp && v.price && Number(v.price) > Number(v.mrp))
-      ctx.addIssue({ code: 'custom', path: ['mrp'], message: 'Must be ≥ price' });
-    if (v.max_qty < v.min_qty)
-      ctx.addIssue({ code: 'custom', path: ['max_qty'], message: 'Must be ≥ minimum' });
-  });
-
-const schema = z.object({
-  name: z.string().trim().min(1, 'Required').max(160),
-  slug: z
-    .string()
-    .trim()
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Lowercase letters, numbers and dashes'),
-  name_hi: z.string().trim().max(160),
-  brand_id: z.string(),
-  category_id: z.string(),
-  short_description: z.string().trim().max(300),
-  description: z.string().trim().max(5000),
-  ingredients: z.string().trim().max(2000),
-  storage_info: z.string().trim().max(1000),
-  seo_title: z.string().trim().max(70),
-  seo_description: z.string().trim().max(160),
-  is_featured: z.boolean(),
-  data_verified: z.boolean(),
-  status: z.enum(['draft', 'published', 'archived']),
-  variants: z.array(variant),
-});
-type FormIn = z.input<typeof schema>;
-type FormOut = z.output<typeof schema>;
-
-const emptyVariant = (): FormIn['variants'][number] => ({
-  label: '',
-  sku: '',
-  price: '',
-  mrp: '',
-  hsn_code: '',
-  gst_rate_bp: 0,
-  pack_size: '',
-  unit: 'kg',
-  weight_grams: '',
-  min_qty: 1,
-  max_qty: 10,
-  on_hand: 0,
-  low_stock_threshold: 5,
-  is_active: true,
-});
-
-export function imageUrl(path: string): string {
-  if (path.startsWith('local:')) {
-    const entry = (images as Record<string, { variants: { webp: string }[] }>)[path.slice(6)];
-    return entry?.variants[0]?.webp ?? '';
-  }
-  return `${PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/${path}`;
-}
+import { DescriptionEditor, textBlock, type UploadSession } from '../components/DescriptionEditor';
+import { imageUrl, removeFiles, removeFilesOnExit } from '../storage';
+import {
+  emptyVariant,
+  productFormSchema,
+  type EditorBlock,
+  type FormIn,
+  type FormOut,
+} from './product-form';
 
 export default function ProductEdit() {
   const { id = 'new' } = useParams();
@@ -150,6 +66,8 @@ export default function ProductEdit() {
     },
   });
 
+  // Image paths are checked against this product's folder; new products can't have images yet.
+  const schema = useMemo(() => productFormSchema(isNew ? null : id), [isNew, id]);
   const form = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -159,7 +77,7 @@ export default function ProductEdit() {
       brand_id: '',
       category_id: '',
       short_description: '',
-      description: '',
+      description_blocks: [],
       ingredients: '',
       storage_info: '',
       seo_title: '',
@@ -180,9 +98,47 @@ export default function ProductEdit() {
   } = form;
   const variants = useFieldArray({ control, name: 'variants' });
 
+  // Description images: what the saved product uses, and what this session uploaded but
+  // hasn't saved. Abandoned uploads are deleted on leave; misses appear under "Unused images".
+  const savedPaths = useRef(new Set<string>());
+  const sessionUploads = useRef(new Set<string>());
+  const formPaths = () =>
+    form
+      .getValues('description_blocks')
+      .flatMap((b) => (b.type === 'image' && b.path ? [b.path] : []));
+  const session: UploadSession = {
+    uploaded: (path) => void sessionUploads.current.add(path),
+    discard: async (path) => {
+      if (!sessionUploads.current.has(path) || savedPaths.current.has(path)) return; // after save
+      sessionUploads.current.delete(path);
+      await removeFiles([path]).catch(() => {}); // listed under "Unused images" if this fails
+    },
+    inUse: () => new Set([...savedPaths.current, ...sessionUploads.current, ...formPaths()]),
+  };
+  useEffect(() => {
+    const leave = async () => {
+      const abandoned = [...sessionUploads.current].filter((p) => !savedPaths.current.has(p));
+      if (!abandoned.length) return;
+      const { data } = await sb().auth.getSession();
+      removeFilesOnExit(abandoned, data.session?.access_token);
+      sessionUploads.current.clear();
+    };
+    const onPageHide = () => void leave();
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      void leave(); // navigating away inside the admin
+    };
+  }, [id]);
+
   useEffect(() => {
     const p = product.data;
     if (!p) return;
+    savedPaths.current = new Set(
+      parseStoredBlocks(p.description_blocks, p.id).flatMap((b) =>
+        b.type === 'image' ? [b.path] : [],
+      ),
+    );
     reset({
       name: p.name,
       slug: p.slug,
@@ -190,7 +146,7 @@ export default function ProductEdit() {
       brand_id: p.brand_id ?? '',
       category_id: p.category_id ?? '',
       short_description: p.short_description ?? '',
-      description: p.description ?? '',
+      description_blocks: storedBlocks(p.id, p.description_blocks, p.description),
       ingredients: p.ingredients ?? '',
       storage_info: p.storage_info ?? '',
       seo_title: p.seo_title ?? '',
@@ -237,6 +193,8 @@ export default function ProductEdit() {
       const payload = {
         ...(isNew ? {} : { id }),
         ...v,
+        // Plain text of the text blocks keeps `description` (search, older code) in step.
+        description: blocksToPlainText(v.description_blocks),
         removed_variant_ids: removed,
         variants: v.variants.map((x, i) => ({
           ...(x.id ? { id: x.id } : {}),
@@ -261,8 +219,17 @@ export default function ProductEdit() {
       if (error) throw error;
       return data as string;
     },
-    onSuccess: (newId) => {
+    onSuccess: (newId, v) => {
       toast('success', 'Product saved.');
+      // Images no longer referenced (removed or replaced blocks) are deleted only now that the
+      // product no longer points at them.
+      const now = new Set(
+        v.description_blocks.flatMap((b) => (b.type === 'image' ? [b.path] : [])),
+      );
+      const stale = [...savedPaths.current, ...sessionUploads.current].filter((p) => !now.has(p));
+      savedPaths.current = now;
+      sessionUploads.current.clear();
+      void removeFiles([...new Set(stale)]).catch(() => {});
       setRemoved([]);
       void qc.invalidateQueries({ queryKey: ['products'] });
       void qc.invalidateQueries({ queryKey: ['product', newId] });
@@ -337,12 +304,7 @@ export default function ProductEdit() {
             {...register('short_description')}
             error={errors.short_description?.message}
           />
-          <TextArea
-            label="About this product (optional)"
-            rows={4}
-            hint="Shown only if filled in."
-            {...register('description')}
-          />
+          <DescriptionEditor form={form} productId={isNew ? null : id} session={session} />
           <div className="ad-grid-2">
             <TextArea
               label="Ingredients (optional)"
@@ -714,5 +676,16 @@ function ProductImages({ productId }: { productId: string }) {
         </Button>
       </div>
     </Card>
+  );
+}
+
+/** Saved blocks → editor blocks (with client keys). Older products fall back to their text. */
+function storedBlocks(productId: string, raw: unknown, description: string | null): EditorBlock[] {
+  const parsed = parseStoredBlocks(raw, productId);
+  if (!parsed.length) return description?.trim() ? [textBlock(description)] : [];
+  return parsed.map((b) =>
+    b.type === 'text'
+      ? { ...b, uid: crypto.randomUUID() }
+      : { ...b, caption: b.caption ?? '', uid: crypto.randomUUID() },
   );
 }

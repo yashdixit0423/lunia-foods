@@ -87,3 +87,12 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ✅ No console errors or CSP violations on public pages (E2E); link crawler finds no broken internal links
 - ✅ Docs: docs/DEPLOYMENT.md (new), README, `.env.example`, BUSINESS_INFO statuses, LIGHTHOUSE before/after
 - ❌ Not done (needs accounts/keys): production deployment, cloud Supabase, Razorpay test/live payment + real webhook delivery, real GA4/Pixel data, SMTP email delivery
+
+## Feature: images in product descriptions ✅
+
+- ✅ Migration `0007`: `products.description_blocks` (jsonb, default `[]`), CHECK `products_description_blocks_valid` (types, keys, text ≤ 3000, alt 5–200, caption ≤ 200, int sizes, layout, ≤ 20 blocks / ≤ 8 images, paths only `products/<id>/description/<uuid>.webp|.jpg`), backfill from `description`, `admin_save_product` saves blocks (friendly error; absent key keeps blocks), admin storage SELECT policy (list/delete). RLS unchanged; changes audited with before/after
+- ✅ Zod schema shared by the admin form and the storefront loader (`src/lib/catalog/description-blocks.ts`); `description` kept in step with the blocks' plain text
+- ✅ Admin block editor: add text/image, move up/down (focus kept), remove with confirmation, live markdown preview, in-browser resize → WebP 0.82 (≤ 1600 px), upload progress + inline errors, alt required inline, full/inset, page preview, orphan clean-up (on save, on leave, "Unused images" panel)
+- ✅ Product page: blocks in order under "About this product", safe markdown (HTML and script bodies dropped), lazy images with width/height, figcaption, inset floats on desktop / full on phones; fallback to old `description`; never used for JSON-LD or the share image. CSP unchanged (img-src already allows Supabase)
+- ✅ Tests: 17 unit, 41 SQL (209 total), 4 Playwright (order, alt, sizes, CLS < 0.05, no overflow at 360 px, storage clean-up). Lighthouse on a product page with 2 description images: mobile 98 / desktop 100, CLS 0
+- ❌ Not tested: Safari's WebP encoding (falls back to JPEG by design; only Chromium was run); uploads against cloud Supabase storage

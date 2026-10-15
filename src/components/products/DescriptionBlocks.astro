@@ -1,0 +1,33 @@
+---
+// "About this product": text and image blocks in the admin's order. Text goes through the
+// description markdown renderer (raw HTML dropped). Images always carry width/height (no
+// layout shift), lazy-load, and are never used for JSON-LD or the share image.
+import '@/styles/description.css';
+import type { DescriptionView } from '@/lib/catalog/queries';
+import { renderDescriptionMarkdown } from '@/lib/content/markdown';
+
+interface Props {
+  blocks: DescriptionView[];
+}
+const { blocks } = Astro.props;
+---
+
+<div class="pd-body" data-description-blocks>
+  {blocks.map((b) =>
+    b.type === 'text' ? (
+      <div class="pd-text" data-block="text" set:html={renderDescriptionMarkdown(b.markdown)} />
+    ) : (
+      <figure class:list={['pd-figure', `pd-figure--${b.layout}`]} data-block="image">
+        <img
+          src={b.image.src}
+          alt={b.image.alt}
+          width={b.image.width}
+          height={b.image.height}
+          loading="lazy"
+          decoding="async"
+        />
+        {b.caption && <figcaption>{b.caption}</figcaption>}
+      </figure>
+    ),
+  )}
+</div>

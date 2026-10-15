@@ -335,14 +335,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "attributes": NonNullable<Json>,"brand_id": string | null,"category_id": string | null,"created_at": string,"data_verified": boolean,"description": string | null,"id": string,"ingredients": string | null,"is_featured": boolean,"name": string,"name_hi": string | null,"parent_brand": string,"published_at": string | null,"seo_description": string | null,"seo_title": string | null,"short_description": string | null,"slug": string,"status": Database["public"]['Enums']["product_status"],"storage_info": string | null,"updated_at": string
+                    "attributes": NonNullable<Json>,"brand_id": string | null,"category_id": string | null,"created_at": string,"data_verified": boolean,"description": string | null,"description_blocks": NonNullable<Json>,"id": string,"ingredients": string | null,"is_featured": boolean,"name": string,"name_hi": string | null,"parent_brand": string,"published_at": string | null,"seo_description": string | null,"seo_title": string | null,"short_description": string | null,"slug": string,"status": Database["public"]['Enums']["product_status"],"storage_info": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attributes"?: NonNullable<Json>,"brand_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"data_verified"?: boolean,"description"?: string | null,"id"?: string,"ingredients"?: string | null,"is_featured"?: boolean,"name": string,"name_hi"?: string | null,"parent_brand"?: string,"published_at"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["product_status"],"storage_info"?: string | null,"updated_at"?: string
+                    "attributes"?: NonNullable<Json>,"brand_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"data_verified"?: boolean,"description"?: string | null,"description_blocks"?: NonNullable<Json>,"id"?: string,"ingredients"?: string | null,"is_featured"?: boolean,"name": string,"name_hi"?: string | null,"parent_brand"?: string,"published_at"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["product_status"],"storage_info"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "attributes"?: NonNullable<Json>,"brand_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"data_verified"?: boolean,"description"?: string | null,"id"?: string,"ingredients"?: string | null,"is_featured"?: boolean,"name"?: string,"name_hi"?: string | null,"parent_brand"?: string,"published_at"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"storage_info"?: string | null,"updated_at"?: string
+                    "attributes"?: NonNullable<Json>,"brand_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"data_verified"?: boolean,"description"?: string | null,"description_blocks"?: NonNullable<Json>,"id"?: string,"ingredients"?: string | null,"is_featured"?: boolean,"name"?: string,"name_hi"?: string | null,"parent_brand"?: string,"published_at"?: string | null,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"storage_info"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -594,6 +594,9 @@ isOneToOne: false
                            },
 "subscribe_newsletter":
 { Args: { "p_consent_text": string,"p_email": string,"p_name"?: string }; Returns: string
+                           },
+"valid_description_blocks":
+{ Args: { "b": Json,"p_product_id": string }; Returns: boolean
                            },
 "write_audit":
 { Args: { "p_action": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_entity_id": string,"p_note"?: string }; Returns: undefined

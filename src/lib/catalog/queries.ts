@@ -4,6 +4,7 @@ import { getAnonServerClient } from '@/lib/supabase/server-anon';
 import { getServiceSupabase } from '@/lib/supabase/server';
 import { PAGE_SIZE, type CatalogQuery } from './constants';
 import { resolveImage, type ResolvedImage } from './images';
+import { parseStoredBlocks } from './description-blocks';
 
 export { PAGE_SIZE, SORTS, type CatalogQuery, type Sort } from './constants';
 
@@ -153,6 +154,15 @@ export interface ReviewView {
   createdAt: string;
 }
 
+export type DescriptionView =
+  | { type: 'text'; markdown: string }
+  | {
+      type: 'image';
+      image: ResolvedImage;
+      caption: string | null;
+      layout: 'full' | 'inset';
+    };
+
 export interface ProductDetail {
   id: string;
   slug: string;
@@ -163,6 +173,8 @@ export interface ProductDetail {
   category: { name: string; slug: string } | null;
   shortDescription: string | null;
   description: string | null;
+  /** Ordered text/image blocks for "About this product"; empty → fall back to `description`. */
+  descriptionBlocks: DescriptionView[];
   ingredients: string | null;
   storageInfo: string | null;
   seoTitle: string | null;
@@ -181,7 +193,7 @@ export async function getProduct(slug: string, preview = false): Promise<Product
   let query = supabase
     .from('products')
     .select(
-      `id, slug, name, name_hi, parent_brand, short_description, description, ingredients, storage_info,
+      `id, slug, name, name_hi, parent_brand, short_description, description, description_blocks, ingredients, storage_info,
        seo_title, seo_description, status, data_verified,
        brand:product_brands ( name, slug ),
        category:categories ( name, slug ),
@@ -224,6 +236,15 @@ export async function getProduct(slug: string, preview = false): Promise<Product
     category: p.category,
     shortDescription: p.short_description,
     description: p.description,
+    descriptionBlocks: parseStoredBlocks(p.description_blocks, p.id).flatMap(
+      (b): DescriptionView[] => {
+        if (b.type === 'text') return [b];
+        const image = resolveImage(b.path, b.alt, b);
+        return image
+          ? [{ type: 'image', image, caption: b.caption ?? null, layout: b.layout }]
+          : [];
+      },
+    ),
     ingredients: p.ingredients,
     storageInfo: p.storage_info,
     seoTitle: p.seo_title,

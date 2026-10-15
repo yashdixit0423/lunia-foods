@@ -183,3 +183,15 @@ CSP, security headers, consent banner and analytics events cost nothing measurab
 page and `/our-story` were measured for the first time in Phase 6 (98–99 mobile, 100 desktop).
 JS budget (`npm run budget:js`): home 6.2 KB, product 7.4 KB, shop 5.9 KB gz without analytics IDs; +0.9 KB
 with IDs set (consent banner + loader; vendor scripts load only after consent). Budget < 40 KB.
+
+### Description blocks: product page with 2 description images (inset + full) — 2026-10-15
+
+| Route                  | Device  | Perf | A11y | Best practices | SEO | LCP   | CLS | Transfer               |
+| ---------------------- | ------- | ---- | ---- | -------------- | --- | ----- | --- | ---------------------- |
+| /product/e2e-test-atta | mobile  | 98   | 100  | 100            | 100 | 2.3 s | 0   | Total size was 307 KiB |
+| /product/e2e-test-atta | desktop | 100  | 100  | 100            | 100 | 0.6 s | 0   | Total size was 389 KiB |
+
+**Description blocks note.** Measured with two lazy description images (900×1200 inset, 54 KB; 1600×1000
+full, 82 KB; photo-like WebP). Versus Phase 6 on the same product: mobile 99 → 98, LCP 2.2 → 2.3 s, CLS
+0 → 0. Desktop transfer rises (278 → 389 KiB) because the tall desktop viewport brings the lazy images into
+range; mobile transfer is 307 KiB.

@@ -1,0 +1,74 @@
+/* "About this product" blocks — shared by the product page (DescriptionBlocks.astro) and the
+   admin preview (ProductEdit.tsx) so the preview matches the storefront exactly. */
+.pd-body {
+  display: flow-root; /* contains floated inset images */
+  max-width: 44rem;
+  color: var(--ink);
+}
+.pd-body > * + * {
+  margin-top: 1.25rem;
+}
+.pd-text p,
+.pd-text ul,
+.pd-text ol {
+  max-width: 68ch;
+}
+.pd-text p + p,
+.pd-text p + ul,
+.pd-text p + ol,
+.pd-text ul + p,
+.pd-text ol + p {
+  margin-top: 0.75rem;
+}
+.pd-text ul,
+.pd-text ol {
+  padding-left: 1.25rem;
+}
+.pd-text ul {
+  list-style: disc;
+}
+.pd-text ol {
+  list-style: decimal;
+}
+.pd-text li + li {
+  margin-top: 0.25rem;
+}
+.pd-text strong {
+  font-weight: 600;
+}
+.pd-text a {
+  color: var(--green-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pd-figure {
+  margin-inline: 0;
+}
+.pd-figure img {
+  display: block;
+  /* Natural size up to the column: never stretched, never cropped. */
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--radius-ui);
+  background: var(--cream);
+  object-fit: contain;
+}
+.pd-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--text-small, 0.875rem);
+  color: var(--muted);
+}
+.pd-figure--full {
+  clear: both; /* never slide under an inset image floated above it */
+  background: var(--cream);
+  border-radius: var(--radius-ui);
+  padding: clamp(0.5rem, 2vw, 1rem);
+}
+@media (min-width: 768px) {
+  .pd-figure--inset {
+    float: right;
+    width: min(45%, 20rem);
+    margin: 0.25rem 0 1rem 1.75rem;
+  }
+}

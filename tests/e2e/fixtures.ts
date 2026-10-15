@@ -34,6 +34,14 @@ export const E2E_EMAIL_DOMAIN = 'e2e.example.com';
 
 export async function removeFixtures(db = adminClient()): Promise<void> {
   await db.from('orders').delete().like('email', `%@${E2E_EMAIL_DOMAIN}`);
+  // Description images uploaded by E2E products (storage isn't cascaded by the row delete).
+  const { data: e2eProducts } = await db.from('products').select('id').like('slug', 'e2e-%');
+  for (const { id } of e2eProducts ?? []) {
+    const folder = `products/${id}/description`;
+    const { data: files } = await db.storage.from('product-images').list(folder, { limit: 200 });
+    const paths = (files ?? []).filter((f) => f.id).map((f) => `${folder}/${f.name}`);
+    if (paths.length) await db.storage.from('product-images').remove(paths);
+  }
   await db.from('products').delete().like('slug', 'e2e-%');
   await db.from('categories').delete().like('slug', 'e2e-%');
   await db.from('shipping_zones').delete().eq('name', E2E_ZONE);

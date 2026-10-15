@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import DescriptionBlocks from '@/components/products/DescriptionBlocks.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import DevSeedBadge from '@/components/products/DevSeedBadge.astro';
 import Eyebrow from '@/components/ui/Eyebrow.astro';
@@ -7,7 +8,7 @@ import ProductCard from '@/components/products/ProductCard.astro';
 import ProductGallery from '@/components/products/ProductGallery.astro';
 import ProductPurchase from '@/components/products/ProductPurchase.astro';
 import ReviewList from '@/components/products/ReviewList.astro';
-import { getProduct, getRelatedProducts } from '@/lib/catalog/queries';
+import { getProduct, getRelatedProducts, type DescriptionView } from '@/lib/catalog/queries';
 import { getSettings } from '@/lib/content/settings';
 import { isCatalogPreview } from '@/lib/catalog/preview';
 import { absoluteUrl, breadcrumbJsonLd, productJsonLd } from '@/lib/seo';
@@ -51,8 +52,13 @@ const jsonLdExtra = product.isPublished
     ]
   : [];
 const first = product.images[0];
+// "About this product": ordered blocks; products saved before blocks existed fall back to text.
+const aboutBlocks: DescriptionView[] = product.descriptionBlocks.length
+  ? product.descriptionBlocks
+  : product.description?.trim()
+    ? [{ type: 'text', markdown: product.description }]
+    : [];
 const details = [
-  { title: 'About this product', body: product.description },
   { title: 'Ingredients', body: product.ingredients },
   { title: 'Storage', body: product.storageInfo },
 ].filter((d): d is { title: string; body: string } => Boolean(d.body));
@@ -115,6 +121,13 @@ const details = [
       </p>
     </div>
   </section>
+
+  {aboutBlocks.length > 0 && (
+    <section class="container-x pdp-about" aria-labelledby="about-title">
+      <h2 id="about-title">About this product</h2>
+      <DescriptionBlocks blocks={aboutBlocks} />
+    </section>
+  )}
 
   {details.length > 0 && (
     <section class="container-x pdp-details" aria-label="Product details">
@@ -203,6 +216,14 @@ const details = [
       position: sticky;
       top: calc(var(--header-h) + 24px);
     }
+  }
+  .pdp-about {
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .pdp-about h2 {
+    font-size: var(--text-h3);
+    margin-bottom: 1rem;
   }
   .pdp-details {
     display: grid;

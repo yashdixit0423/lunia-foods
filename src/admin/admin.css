@@ -853,3 +853,116 @@ a.ad-tile-link:hover {
 .ad-grid-4 {
   align-items: start;
 }
+
+/* Description block editor (ProductEdit → DescriptionEditor) */
+.ad-desc {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.ad-desc-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ad-blocks {
+  display: grid;
+  gap: 0.75rem;
+}
+.ad-blocks:focus {
+  outline: none;
+}
+.ad-block > fieldset {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  padding: 1rem;
+  background: var(--white);
+}
+.ad-block[data-block-type='image'] > fieldset {
+  background: color-mix(in srgb, var(--cream) 35%, var(--white));
+}
+.ad-block legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding-inline: 0.25rem;
+}
+.ad-block-text,
+.ad-block-image {
+  display: grid;
+  gap: 0.75rem;
+}
+.ad-block-preview {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-ui);
+  background: var(--ivory);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.ad-block-thumb {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border-radius: var(--radius-ui);
+  background: var(--cream);
+}
+.ad-block-thumb img {
+  max-width: 100%;
+  max-height: 200px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+@media (min-width: 900px) {
+  .ad-block-text {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .ad-block-image {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.ad-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+.ad-progress progress {
+  flex: 1;
+  accent-color: var(--green-700);
+}
+.ad-desc-preview {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  background: var(--ivory);
+  overflow-wrap: anywhere;
+}
+.ad-desc-preview-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin: 0.25rem 0 1rem;
+}
+.ad-unused {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  background: var(--ivory);
+  font-size: 0.9375rem;
+}
+.ad-layout-choice label {
+  text-transform: none; /* sentence-case labels (status radios capitalise) */
+}
