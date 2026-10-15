@@ -2,7 +2,6 @@
 import Button from '@/components/ui/Button.astro';
 import Eyebrow from '@/components/ui/Eyebrow.astro';
 import Icon from '@/components/ui/Icon.astro';
-import Decor from '@/components/ui/Decor.astro';
 import Picture from '@/components/ui/Picture.astro';
 import type { Settings } from '@/lib/content/settings';
 import { HERO_IMAGE_SIZES } from '@/lib/images';
@@ -26,12 +25,10 @@ const { hero, featuredAvailable } = Astro.props;
 
     <figure class="hero-visual">
       <div class="hero-stage">
-        <div class="hero-panel" aria-hidden="true">
-          <Decor slug="lineart-field" class="hero-lineart" />
-        </div>
+        <div class="hero-panel" aria-hidden="true"></div>
         <Picture
-          slug="bhoramdev-5kg-pack"
-          alt="A 5 kg pack of Bhoramdev Chakki Fresh Atta"
+          slug="lunia-range-shelf"
+          alt="Lunia Foods products on a wooden kitchen shelf: Bhoramdev Chakki Fresh Atta with Lunia Poha, Sooji and Maida"
           sizes={HERO_IMAGE_SIZES}
           priority
           class="hero-photo"
@@ -42,7 +39,7 @@ const { hero, featuredAvailable } = Astro.props;
         <span lang="hi" class="deva hero-caption-hi">
           भोरमदेव चक्की फ्रेश आटा
         </span>
-        <span class="hero-caption-en">Bhoramdev Chakki Fresh Atta · 5 kg</span>
+        <span class="hero-caption-en">Bhoramdev Chakki Fresh Atta and the Lunia Foods range</span>
       </figcaption>
     </figure>
 
@@ -121,7 +118,7 @@ const { hero, featuredAvailable } = Astro.props;
     text-underline-offset: 4px;
   }
 
-  /* Visual: the real pack photo standing on a cream panel with a faint pack engraving. */
+  /* Visual: the Lunia range photo, set on an offset cream panel for depth. */
   .hero-visual {
     grid-area: visual;
     margin: 0;
@@ -130,28 +127,19 @@ const { hero, featuredAvailable } = Astro.props;
   }
   .hero-stage {
     position: relative;
-    display: grid;
-    place-items: center;
-    padding: 0 clamp(16px, 4vw, 48px) clamp(20px, 4vw, 40px);
+    padding: 0 0 clamp(14px, 2.5vw, 32px) clamp(14px, 2.5vw, 32px);
   }
   .hero-panel {
     position: absolute;
-    inset: 14% 0 0 0;
+    inset: clamp(28px, 6vw, 72px) clamp(28px, 6vw, 72px) 0 0;
     background: var(--cream);
     border-radius: var(--radius-ui);
-    overflow: hidden;
-  }
-  .hero-panel :global(.hero-lineart) {
-    position: absolute;
-    left: -4%;
-    bottom: -6%;
-    width: min(58%, 320px);
-    opacity: 0.22;
   }
   .hero-visual :global(.hero-photo) {
     position: relative;
-    width: min(56%, 400px);
-    aspect-ratio: 940 / 1200;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1239 / 864;
   }
   .hero-visual :global(.hero-photo img) {
     width: 100%;
@@ -174,11 +162,6 @@ const { hero, featuredAvailable } = Astro.props;
     background: var(--gold);
     align-self: center;
   }
-  @media (min-width: 640px) {
-    .hero-visual :global(.hero-photo) {
-      width: min(66%, 400px);
-    }
-  }
   .hero-caption-hi {
     font-size: 1rem;
     font-weight: 600;
@@ -187,7 +170,7 @@ const { hero, featuredAvailable } = Astro.props;
 
   @media (min-width: 1024px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       grid-template-areas:
         'intro visual'
         'copy visual'
@@ -203,6 +186,9 @@ const { hero, featuredAvailable } = Astro.props;
     .hero-copy,
     .hero-actions {
       align-self: start;
+    }
+    .hero-visual {
+      align-self: center;
     }
   }
 </style>

@@ -1,0 +1,23 @@
+---
+// One category image (bundled AVIF/WebP via resolveImage). Packs are never cropped.
+import type { CategoryInfo } from '@/lib/catalog/queries';
+
+interface Props {
+  image: NonNullable<CategoryInfo['image']>;
+  sizes: string;
+}
+const { image, sizes } = Astro.props;
+---
+
+<picture>
+  {image.avifSrcset && <source type="image/avif" srcset={image.avifSrcset} sizes={sizes} />}
+  {image.webpSrcset && <source type="image/webp" srcset={image.webpSrcset} sizes={sizes} />}
+  <img
+    src={image.src}
+    alt={image.alt}
+    width={image.width}
+    height={image.height}
+    loading="lazy"
+    decoding="async"
+  />
+</picture>

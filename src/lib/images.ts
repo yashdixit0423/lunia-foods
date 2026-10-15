@@ -21,5 +21,5 @@ export function fallbackVariant(entry: ImageEntry): ImageEntry['variants'][numbe
   return v;
 }
 
-/** `sizes` for the hero pack photo; shared with the LCP preload so they always match. */
-export const HERO_IMAGE_SIZES = '(min-width: 1024px) 34vw, (min-width: 640px) 62vw, 66vw';
+/** `sizes` for the hero range photo; shared with the LCP preload so they always match. */
+export const HERO_IMAGE_SIZES = '(min-width: 1440px) 660px, (min-width: 1024px) 46vw, 92vw';

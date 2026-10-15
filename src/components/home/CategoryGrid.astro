@@ -1,7 +1,11 @@
 ---
 // Shop by category (§3.7 #5): active categories link through with a live product
-// count; inactive ones are shown muted as "Coming soon" and are not links.
+// count. Inactive ones are not links: those with pack artwork show it under
+// "Coming soon"; those without any artwork are grouped into one "Also on the way"
+// tile so the grid never shows empty boxes or invented imagery.
 import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Decor from '@/components/ui/Decor.astro';
+import CategoryPicture from '@/components/home/CategoryPicture.astro';
 import type { CategoryInfo } from '@/lib/catalog/queries';
 
 interface Props {
@@ -10,8 +14,12 @@ interface Props {
 const { categories } = Astro.props;
 const active = categories.filter((c) => c.isActive);
 const upcoming = categories.filter((c) => !c.isActive);
+const upcomingWithArt = upcoming.filter((c) => c.image);
+const upcomingNoArt = upcoming.filter((c) => !c.image);
 const count = (n: number) =>
   n === 0 ? 'Products coming soon' : `${n} product${n === 1 ? '' : 's'}`;
+const joinNames = (names: string[]) =>
+  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} & ${names.at(-1) ?? ''}`;
 ---
 
 {categories.length > 0 && (
@@ -27,30 +35,7 @@ const count = (n: number) =>
             <a href={`/category/${c.slug}`} class="cat-link">
               <div class="cat-media">
                 {c.image && (
-                  <picture>
-                    {c.image.avifSrcset && (
-                      <source
-                        type="image/avif"
-                        srcset={c.image.avifSrcset}
-                        sizes="(min-width: 900px) 40vw, 90vw"
-                      />
-                    )}
-                    {c.image.webpSrcset && (
-                      <source
-                        type="image/webp"
-                        srcset={c.image.webpSrcset}
-                        sizes="(min-width: 900px) 40vw, 90vw"
-                      />
-                    )}
-                    <img
-                      src={c.image.src}
-                      alt={c.image.alt}
-                      width={c.image.width}
-                      height={c.image.height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
+                  <CategoryPicture image={c.image} sizes="(min-width: 900px) 40vw, 90vw" />
                 )}
               </div>
               <div class="cat-text">
@@ -60,12 +45,30 @@ const count = (n: number) =>
             </a>
           </li>
         ))}
-        {upcoming.map((c, i) => (
-          <li class="cat cat-upcoming reveal" style={`--reveal-i:${active.length + i}`}>
-            <h3 class="cat-name">{c.name}</h3>
-            <p class="cat-soon">Coming soon</p>
+        {upcomingWithArt.map((c, i) => (
+          <li
+            class="cat cat-upcoming cat-soon-art reveal"
+            style={`--reveal-i:${active.length + i}`}
+          >
+            <div class="cat-media cat-media-soon">
+              {c.image && <CategoryPicture image={c.image} sizes="(min-width: 900px) 20vw, 45vw" />}
+            </div>
+            <div class="cat-text">
+              <h3 class="cat-name">{c.name}</h3>
+              <p class="cat-soon">Coming soon</p>
+            </div>
           </li>
         ))}
+        {upcomingNoArt.length > 0 && (
+          <li
+            class="cat cat-upcoming cat-more reveal"
+            style={`--reveal-i:${active.length + upcomingWithArt.length}`}
+          >
+            <Decor slug="lineart-field" class="cat-more-art" />
+            <p class="cat-soon">Also on the way</p>
+            <h3 class="cat-name">{joinNames(upcomingNoArt.map((c) => c.name))}</h3>
+          </li>
+        )}
       </ul>
     </div>
   </section>
@@ -99,22 +102,22 @@ const count = (n: number) =>
     aspect-ratio: 4 / 3;
     overflow: hidden;
   }
-  .cat-media picture {
+  .cat-media :global(picture) {
     position: absolute;
     inset: 0;
   }
   /* PackShot rule: never crop a pack. */
-  .cat-media img {
+  .cat-media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: contain;
   }
   /* Hover zoom: frequent → quick (240ms), pointer-only, and off under reduced motion. */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .cat-media img {
+    .cat-link .cat-media :global(img) {
       transition: transform 240ms var(--ease-out);
     }
-    .cat-link:hover .cat-media img {
+    .cat-link:hover .cat-media :global(img) {
       transform: scale(1.03);
     }
   }
@@ -133,17 +136,19 @@ const count = (n: number) =>
     font-size: var(--text-small);
     color: var(--muted);
   }
+
+  /* Upcoming categories: quieter than live ones, never links. */
   .cat-upcoming {
     display: grid;
     align-content: end;
     gap: 0.25rem;
-    min-height: 120px;
-    padding: 1.25rem;
-    border: 1px dashed #cdbfa6;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--cream) 40%, var(--ivory));
   }
   .cat-upcoming .cat-name {
     font-size: 1.25rem;
-    color: var(--muted);
+    color: var(--green-900);
   }
   .cat-soon {
     font-size: var(--text-eyebrow);
@@ -152,6 +157,42 @@ const count = (n: number) =>
     text-transform: uppercase;
     color: var(--gold-deep);
   }
+  .cat-soon-art {
+    grid-template-rows: 1fr auto;
+    gap: 0.75rem;
+  }
+  .cat-media-soon {
+    aspect-ratio: 1 / 1;
+  }
+  /* Pack mockups sit on a light grey studio backdrop; multiply melts it into the tile. */
+  .cat-media-soon :global(img) {
+    mix-blend-mode: multiply;
+  }
+  .cat-text {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  /* Categories with no artwork yet share one tile, dressed with the pack engraving. */
+  .cat-more {
+    position: relative;
+    overflow: hidden;
+    min-height: 160px;
+    border-style: dashed;
+    border-color: #cdbfa6;
+    background: var(--ivory);
+  }
+  .cat-more :global(.cat-more-art) {
+    position: absolute;
+    inset: 12% 8% auto auto;
+    width: min(70%, 220px);
+    opacity: 0.28;
+  }
+  .cat-more .cat-soon,
+  .cat-more .cat-name {
+    position: relative;
+  }
+
   @media (min-width: 900px) {
     .cats-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -163,6 +204,14 @@ const count = (n: number) =>
     }
     .cat-lead .cat-link {
       grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+    }
+    .cat-lead .cat-media {
+      aspect-ratio: auto;
+      min-height: 280px;
+    }
+    .cat-media-soon {
+      aspect-ratio: 4 / 3;
     }
   }
 </style>

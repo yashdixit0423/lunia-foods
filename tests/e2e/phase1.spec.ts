@@ -57,7 +57,7 @@ test.describe('hero', () => {
     });
   }
 
-  test('LCP element is the preloaded AVIF hero pack image', async ({ page }) => {
+  test('LCP element is the preloaded AVIF hero image', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('link[rel="preload"][as="image"][type="image/avif"]')).toHaveCount(1);
     const lcp = await page.evaluate(
@@ -71,7 +71,7 @@ test.describe('hero', () => {
         }),
     );
     expect(lcp.tag).toBe('IMG');
-    expect(lcp.src).toMatch(/bhoramdev-5kg-pack-\d+\.avif$/);
+    expect(lcp.src).toMatch(/lunia-range-shelf-\d+\.avif$/);
   });
 
   test('CLS stays below 0.05 through load and a full scroll', async ({ page }) => {

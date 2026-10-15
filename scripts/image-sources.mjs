@@ -89,6 +89,14 @@ export const IMAGE_SOURCES = [
     kind: 'mood',
   },
   {
+    slug: 'lunia-range-shelf',
+    source: `${REFERENCE_DIR}/lunia-range-shelf.png`,
+    purpose:
+      'Homepage hero: Lunia range on a wooden shelf (Bhoramdev atta sack/5 kg, Sooji, Maida, Poha). Owner-chosen. AI-generated mood image; small pack text is garbled, so never use as a product image.',
+    kind: 'mood',
+    widths: [480, 768, 1200],
+  },
+  {
     slug: 'lunia-sooji-500g-front',
     source: `${REFERENCE_DIR}/PHOTO-2026-10-12-13-30-47 2.jpg`,
     purpose:

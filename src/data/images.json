@@ -366,5 +366,39 @@
         "webpBytes": 137836
       }
     ]
+  },
+  "lunia-range-shelf": {
+    "source": "assets/reference/lunia-range-shelf.png",
+    "kind": "mood",
+    "purpose": "Homepage hero: Lunia range on a wooden shelf (Bhoramdev atta sack/5 kg, Sooji, Maida, Poha). Owner-chosen. AI-generated mood image; small pack text is garbled, so never use as a product image.",
+    "interim": false,
+    "width": 1239,
+    "height": 864,
+    "variants": [
+      {
+        "width": 480,
+        "height": 335,
+        "avif": "/images/lunia-range-shelf-480.avif",
+        "webp": "/images/lunia-range-shelf-480.webp",
+        "avifBytes": 14466,
+        "webpBytes": 22638
+      },
+      {
+        "width": 768,
+        "height": 536,
+        "avif": "/images/lunia-range-shelf-768.avif",
+        "webp": "/images/lunia-range-shelf-768.webp",
+        "avifBytes": 28874,
+        "webpBytes": 46776
+      },
+      {
+        "width": 1200,
+        "height": 837,
+        "avif": "/images/lunia-range-shelf-1200.avif",
+        "webp": "/images/lunia-range-shelf-1200.webp",
+        "avifBytes": 55711,
+        "webpBytes": 92156
+      }
+    ]
   }
 }
