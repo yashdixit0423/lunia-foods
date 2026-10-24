@@ -49,6 +49,18 @@ The hidden menu items are a convenience, not the security boundary.
 - **Audit log:** every admin change to orders, products, variants, categories, coupons, zones, settings,
   policies, recipes, reviews and roles stores the actor, time, and before/after values.
 
+## The "Orders" badge
+
+The number next to **Orders** (sidebar, Dashboard, Orders page) counts **open orders**: payment confirmed
+(paid online, or cash on delivery placed) and not yet delivered, returned, cancelled or refunded. Shipped
+orders stay open until they're marked delivered. It is exactly the **Open** tab on the Orders page (the
+same database rule, `is_open`), and the page heading shows "N total · N open". Staff and admins both see
+it. It updates every 60 seconds, when you come back to the tab, and straight away after you change an
+order's status. If it can't load, it's simply hidden. 1000 or more shows as "999+".
+
+Customers see their own badge on **Account → Orders**: all orders placed while signed in, the same list
+as that page.
+
 ## Adding images to a description
 
 "About this product" is built from **blocks** (Products → edit a product):

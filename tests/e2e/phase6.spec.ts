@@ -359,10 +359,17 @@ test.describe('keyboard-only journeys', () => {
         page.evaluate(() => Boolean(document.activeElement?.closest('[data-cart-drawer]'))),
       )
       .toBe(true);
-    for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
-    expect(
-      await page.evaluate(() => Boolean(document.activeElement?.closest('[data-cart-drawer]'))),
-    ).toBe(true); // modal: focus stays inside
+    // Modal (showModal): the page behind is inert. Chromium may let Tab step out to the browser's
+    // own UI after the last control (activeElement = body) — allowed; landing on page content isn't.
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      expect(
+        await page.evaluate(() => {
+          const el = document.activeElement;
+          return !el || el === document.body || Boolean(el.closest('[data-cart-drawer]'));
+        }),
+      ).toBe(true);
+    }
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
     await expect(add).toBeFocused();

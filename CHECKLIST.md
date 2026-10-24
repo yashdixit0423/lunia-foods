@@ -96,3 +96,12 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ✅ Product page: blocks in order under "About this product", safe markdown (HTML and script bodies dropped), lazy images with width/height, figcaption, inset floats on desktop / full on phones; fallback to old `description`; never used for JSON-LD or the share image. CSP unchanged (img-src already allows Supabase)
 - ✅ Tests: 17 unit, 41 SQL (209 total), 4 Playwright (order, alt, sizes, CLS < 0.05, no overflow at 360 px, storage clean-up). Lighthouse on a product page with 2 description images: mobile 98 / desktop 100, CLS 0
 - ❌ Not tested: Safari's WebP encoding (falls back to JPEG by design; only Chromium was run); uploads against cloud Supabase storage
+
+## Feature: order-count badges ✅
+
+- ✅ Migration `0008`: `is_open(orders)` — the single definition of an open order (confirmed + not delivered/returned + not refunded), used by the badge and the admin Open tab (PostgREST computed field); partial index `orders_open_idx` (verified used for count and list); `my_order_count()` (own orders, explicit user_id; anon denied); `admin_order_counts()` → { open, total } (require_staff; customers/anon denied)
+- ✅ Shared formatter `src/lib/count-badge.ts` (0 → none, 999 → "999", 1000 → "999+"); pill in `src/styles/count-badge.css` (--green-700, white, 12 px tabular, fully rounded, no animation, forced-colors border); links carry `aria-label` "Orders, 9 orders" / "Orders, 9 open orders"; pill is aria-hidden and not focusable
+- ✅ Customer: account nav + new Orders tile on /account (SSR, no-store). Fixed: /account/orders and order detail now filter by the signed-in user explicitly (RLS alone let staff see everyone's orders there); /account/orders pages beyond 50 so the badge always equals the list
+- ✅ Admin/staff: sidebar (also the mobile menu), Dashboard "Open orders" tile (replaces "To fulfil", which used a narrower rule) + Recent orders link, Orders page Open/All tabs and "N total · N open" heading. TanStack Query: 60 s refetch, refetch on focus, invalidated by every order change; hidden on error
+- ✅ Tests: 8 unit, 13 SQL (222 total), 6 Playwright (customer 0 / 3 orders, admin live decrease without reload, Open tab match, staff, hidden on error, 360 px, axe)
+- ⚠️ The 60-second refetch is configured, not timed in a test. The site header has no account menu listing Orders (it's a single link), and public pages stay session-free, so no badge there

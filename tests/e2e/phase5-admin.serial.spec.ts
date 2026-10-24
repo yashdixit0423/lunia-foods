@@ -50,7 +50,11 @@ test.describe('access control', () => {
   test('staff see orders but not catalogue or money controls', async ({ page }) => {
     await signIn(page, 'staff');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Orders', exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole('complementary', { name: 'Admin navigation' })
+        .getByRole('link', { name: /^Orders(,|$)/ }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Products', exact: true })).toHaveCount(0);
     await page.goto('/admin/products');
     await expect(page.getByRole('heading', { name: 'Admins only' })).toBeVisible();
@@ -148,7 +152,10 @@ test.describe('admin workflows', () => {
     const ref = (await shopper.locator('.od-meta dd').first().textContent())?.trim() ?? '';
 
     await signIn(page, 'admin');
-    await page.getByRole('link', { name: 'Orders', exact: true }).click();
+    await page
+      .getByRole('complementary', { name: 'Admin navigation' })
+      .getByRole('link', { name: /^Orders(,|$)/ })
+      .click();
     await page.getByLabel('Search').fill(ref);
     await page.getByRole('button', { name: 'Search' }).click();
     await page.getByRole('link', { name: ref }).click();

@@ -1,3 +1,5 @@
+import '@/styles/count-badge.css';
+import { badgeText } from '@/lib/count-badge';
 import {
   createContext,
   useCallback,
@@ -307,6 +309,21 @@ export function TableScroll({ label, children }: { label: string; children: Reac
     <div className="ad-table-scroll" role="region" aria-label={label} tabIndex={0}>
       {children}
     </div>
+  );
+}
+
+/**
+ * "Orders [9]" pill — visual only (aria-hidden, not focusable). The parent link carries the spoken
+ * text: aria-label={badgedLinkLabel('Orders', n, noun)} → "Orders, 9 open orders" (flex layout
+ * would otherwise insert stray spaces into a computed name). Renders nothing at 0 / unknown.
+ */
+export function CountBadge({ count }: { count: number | null | undefined }) {
+  const text = badgeText(count);
+  if (!text) return null;
+  return (
+    <span className="count-badge" aria-hidden="true" data-count-badge>
+      {text}
+    </span>
   );
 }
 

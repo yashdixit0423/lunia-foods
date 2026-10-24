@@ -1,10 +1,11 @@
 /* Cart view (rendered by src/scripts/cart-view.ts in the drawer and on /cart). */
 cart-view {
   display: block;
-  transition: opacity 160ms ease;
 }
+/* Busy (initial load / re-pricing): announced via aria-busy. Not dimmed — fading the text drops
+   it below 4.5:1 contrast (axe caught "Loading your bag…" mid-render). */
 cart-view[aria-busy='true'] {
-  opacity: 0.6;
+  cursor: progress;
 }
 .cv-empty {
   display: grid;

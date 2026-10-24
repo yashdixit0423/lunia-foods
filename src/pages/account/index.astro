@@ -6,6 +6,10 @@ import FormField from '@/components/forms/FormField.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import { normaliseIndianMobile } from '@/lib/validation/forms';
 
+import CountBadge from '@/components/ui/CountBadge.astro';
+import { badgedLinkLabel } from '@/lib/count-badge';
+import { getMyOrderCount } from '@/lib/account/order-count';
+
 const { user, supabase } = Astro.locals;
 if (!user || !supabase) return Astro.redirect('/account/sign-in?next=/account');
 
@@ -29,11 +33,10 @@ if (Astro.request.method === 'POST') {
       : { ok: true, text: 'Saved.' };
   }
 }
-const { data: profile } = await supabase
-  .from('profiles')
-  .select('full_name, phone')
-  .eq('user_id', user.id)
-  .maybeSingle();
+const [{ data: profile }, orderCount] = await Promise.all([
+  supabase.from('profiles').select('full_name, phone').eq('user_id', user.id).maybeSingle(),
+  getMyOrderCount(supabase),
+]);
 ---
 
 <BaseLayout title="Your account" noindex>
@@ -42,7 +45,23 @@ const { data: profile } = await supabase
     title={profile?.full_name ? `Hello, ${profile.full_name.split(' ')[0]}` : 'Your account'}
   />
   <section class="container-x section-y">
-    <AccountNav />
+    <AccountNav orderCount={orderCount} />
+    <a
+      href="/account/orders"
+      class="acct-tile"
+      aria-label={badgedLinkLabel('Orders', orderCount)}
+      aria-describedby="acct-tile-sub"
+    >
+      <span class="acct-tile-title">
+        Orders
+        <CountBadge count={orderCount} />
+      </span>
+      <span class="acct-tile-sub" id="acct-tile-sub">
+        {orderCount
+          ? 'See status, tracking and receipts'
+          : 'Orders you place while signed in appear here'}
+      </span>
+    </a>
     <form method="post" class="auth-form">
       {message && (
         <p class="form-status" data-tone={message.ok ? 'success' : 'error'} role="status">
@@ -85,3 +104,34 @@ const { data: profile } = await supabase
     </form>
   </section>
 </BaseLayout>
+
+<style>
+  .acct-tile {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 28rem;
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ui);
+    text-decoration: none;
+  }
+  .acct-tile:hover {
+    border-color: var(--green-700);
+  }
+  .acct-tile:focus-visible {
+    outline: 2px solid var(--green-700);
+    outline-offset: 2px;
+  }
+  .acct-tile-title {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    color: var(--green-900);
+  }
+  .acct-tile-sub {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+</style>

@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router';
 import { AuthProvider, useAuth } from './auth';
-import { ConfirmProvider, Loading, ToastProvider } from './ui';
+import { ConfirmProvider, CountBadge, Loading, ToastProvider } from './ui';
+import { OPEN_NOUN, useOrderCounts } from './orderCounts';
+import { badgedLinkLabel } from '@/lib/count-badge';
 import LoginPage from './pages/Login';
 import './admin.css';
 
@@ -28,7 +30,8 @@ const queryClient = new QueryClient({
 
 const NAV: { to: string; label: string; adminOnly?: boolean; group: string }[] = [
   { to: '/', label: 'Dashboard', group: 'Overview' },
-  { to: '/orders', label: 'Orders', group: 'Sales' },
+  // Lands on the Open tab — the same set the badge counts.
+  { to: '/orders?view=open', label: 'Orders', group: 'Sales' },
   { to: '/reports', label: 'Reports', group: 'Sales' },
   { to: '/products', label: 'Products', group: 'Catalogue', adminOnly: true },
   { to: '/categories', label: 'Categories', group: 'Catalogue', adminOnly: true },
@@ -51,6 +54,7 @@ function Shell({ children }: { children: ReactNode }) {
     mainRef.current?.focus();
   }, [location.pathname]);
   const groups = [...new Set(NAV.map((n) => n.group))];
+  const counts = useOrderCounts(role === 'admin' || role === 'staff');
 
   return (
     <div className="ad-shell">
@@ -68,8 +72,17 @@ function Shell({ children }: { children: ReactNode }) {
               <ul>
                 {NAV.filter((n) => n.group === g && (!n.adminOnly || role === 'admin')).map((n) => (
                   <li key={n.to}>
-                    <NavLink to={n.to} end={n.to === '/'}>
+                    <NavLink
+                      to={n.to}
+                      end={n.to === '/'}
+                      aria-label={
+                        n.label === 'Orders'
+                          ? badgedLinkLabel('Orders', counts.data?.open, OPEN_NOUN)
+                          : undefined
+                      }
+                    >
                       {n.label}
+                      {n.label === 'Orders' && <CountBadge count={counts.data?.open} />}
                     </NavLink>
                   </li>
                 ))}

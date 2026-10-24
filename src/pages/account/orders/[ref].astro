@@ -5,13 +5,16 @@ import OrderDetails from '@/components/orders/OrderDetails.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import StatusCard from '@/components/orders/StatusCard.astro';
 import { orderHeadline, type OrderView } from '@/lib/orders';
+import { getMyOrderCount } from '@/lib/account/order-count';
 
 const { user, supabase } = Astro.locals;
 const ref = (Astro.params.ref ?? '').toUpperCase();
 if (!user || !supabase)
   return Astro.redirect(`/account/sign-in?next=/account/orders/${encodeURIComponent(ref)}`);
 
-// RLS: only the signed-in customer's own order (or staff) is returned.
+// The signed-in customer's own order only (explicit filter: RLS alone would also let staff open
+// other people's orders here — they use the admin for that).
+const orderCount = await getMyOrderCount(supabase);
 const { data: o } = await supabase
   .from('orders')
   .select(
@@ -22,6 +25,7 @@ const { data: o } = await supabase
      events:order_events ( type, to_status, created_at )`,
   )
   .eq('reference', ref)
+  .eq('user_id', user.id)
   .maybeSingle();
 if (!o) return Astro.rewrite('/404');
 
@@ -48,7 +52,7 @@ const order = {
 <BaseLayout title={`Order ${order.reference}`} noindex>
   <PageHeader eyebrow="Your orders" title={`Order ${order.reference}`} />
   <section class="container-x section-y acct-order">
-    <AccountNav />
+    <AccountNav orderCount={orderCount} />
     <StatusCard headline={orderHeadline(order)} />
     <OrderDetails order={order} />
   </section>

@@ -4,7 +4,18 @@ import { Link } from 'react-router';
 import { DateRange, rangeFor, type PresetKey } from '../components/DateRange';
 import { compactMoney, dateTime, money } from '../format';
 import { sb } from '../supabase';
-import { Badge, Card, Empty, ErrorState, Loading, PageHeader, TableScroll } from '../ui';
+import {
+  Badge,
+  Card,
+  CountBadge,
+  Empty,
+  ErrorState,
+  Loading,
+  PageHeader,
+  TableScroll,
+} from '../ui';
+import { OPEN_NOUN, useOrderCounts } from '../orderCounts';
+import { badgedLinkLabel } from '@/lib/count-badge';
 
 interface Dash {
   orders: number;
@@ -69,6 +80,7 @@ function Tile({
 export default function Dashboard() {
   const [preset, setPreset] = useState<PresetKey>('30d');
   const range = rangeFor(preset);
+  const counts = useOrderCounts();
   const q = useQuery({
     queryKey: ['dashboard', preset],
     queryFn: async () => {
@@ -112,12 +124,14 @@ export default function Dashboard() {
               definition={`${money(q.data.pending_payments_paise)} in unpaid online orders (now).`}
               to="/orders?status=pending_payment"
             />
-            <Tile
-              label="To fulfil"
-              value={`${q.data.to_fulfil}`}
-              definition="Confirmed orders not yet shipped (now)."
-              to="/orders?fulfilment=open"
-            />
+            {counts.data && (
+              <Tile
+                label="Open orders"
+                value={counts.data.open.toLocaleString('en-IN')}
+                definition="Paid or COD placed, not yet delivered, cancelled or refunded (now)."
+                to="/orders?view=open"
+              />
+            )}
             <Tile
               label="COD to collect"
               value={`${q.data.cod_unpaid}`}
@@ -150,7 +164,19 @@ export default function Dashboard() {
             />
           </div>
           <div className="ad-grid-2">
-            <Card title="Recent orders" actions={<Link to="/orders">All orders</Link>}>
+            <Card
+              title="Recent orders"
+              actions={
+                <Link
+                  to="/orders?view=open"
+                  className="ad-inline-badge-link"
+                  aria-label={badgedLinkLabel('Orders', counts.data?.open, OPEN_NOUN)}
+                >
+                  Orders
+                  <CountBadge count={counts.data?.open} />
+                </Link>
+              }
+            >
               {q.data.recent_orders.length === 0 ? (
                 <Empty title="No orders yet" />
               ) : (

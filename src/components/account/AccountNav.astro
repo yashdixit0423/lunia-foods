@@ -1,4 +1,12 @@
 ---
+import CountBadge from '@/components/ui/CountBadge.astro';
+import { badgedLinkLabel } from '@/lib/count-badge';
+
+interface Props {
+  /** The customer's own order count (null/0 → no badge). */
+  orderCount?: number | null;
+}
+const { orderCount = null } = Astro.props;
 const path = Astro.url.pathname;
 const items = [
   { href: '/account', label: 'Profile' },
@@ -12,6 +20,9 @@ const items = [
       <li>
         <a
           href={i.href}
+          aria-label={
+            i.href === '/account/orders' ? badgedLinkLabel(i.label, orderCount) : undefined
+          }
           aria-current={
             path === i.href || (i.href !== '/account' && path.startsWith(i.href))
               ? 'page'
@@ -19,6 +30,7 @@ const items = [
           }
         >
           {i.label}
+          {i.href === '/account/orders' && <CountBadge count={orderCount} />}
         </a>
       </li>
     ))}
@@ -46,6 +58,8 @@ const items = [
     gap: 1.5rem;
   }
   .acct-nav a {
+    display: inline-flex;
+    align-items: center;
     font-weight: 500;
     text-decoration: none;
     padding-block: 0.5rem;

@@ -5,24 +5,35 @@ import Button from '@/components/ui/Button.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import { formatINR } from '@/lib/money';
 import { orderHeadline, type OrderView } from '@/lib/orders';
+import { getMyOrderCount } from '@/lib/account/order-count';
 
 const { user, supabase } = Astro.locals;
 if (!user || !supabase) return Astro.redirect('/account/sign-in?next=/account/orders');
 
-// RLS returns only this customer's orders.
-const { data: orders } = await supabase
-  .from('orders')
-  .select(
-    'reference, status, payment_status, payment_method, fulfilment_status, total_paise, created_at',
-  )
-  .order('created_at', { ascending: false })
-  .limit(50);
+// This customer's own orders. The user_id filter is explicit (not only RLS): staff can read every
+// order through RLS, but their personal list must show only their own. my_order_count() — the
+// badge — uses the same filter, so the badge always equals this list's total.
+const PAGE = 50;
+const page = Math.max(1, Math.floor(Number(Astro.url.searchParams.get('page')) || 1));
+const [{ data: orders, count }, orderCount] = await Promise.all([
+  supabase
+    .from('orders')
+    .select(
+      'reference, status, payment_status, payment_method, fulfilment_status, total_paise, created_at',
+      { count: 'exact' },
+    )
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .range((page - 1) * PAGE, page * PAGE - 1),
+  getMyOrderCount(supabase),
+]);
+const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
 ---
 
 <BaseLayout title="Your orders" noindex>
   <PageHeader eyebrow="Account" title="Your orders" />
   <section class="container-x section-y">
-    <AccountNav />
+    <AccountNav orderCount={orderCount} />
     {!orders?.length ? (
       <div class="orders-empty">
         <p>You haven't placed any orders with this account yet.</p>
@@ -47,6 +58,15 @@ const { data: orders } = await supabase
           </li>
         ))}
       </ul>
+    )}
+    {pages > 1 && (
+      <nav class="orders-pager" aria-label="Order pages">
+        {page > 1 && <a href={`/account/orders?page=${page - 1}`}>← Newer orders</a>}
+        <span>
+          Page {page} of {pages}
+        </span>
+        {page < pages && <a href={`/account/orders?page=${page + 1}`}>Older orders →</a>}
+      </nav>
     )}
   </section>
 </BaseLayout>
@@ -83,6 +103,21 @@ const { data: orders } = await supabase
   .order-total {
     font-weight: 600;
     text-align: right;
+  }
+  .orders-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+  .orders-pager a {
+    color: var(--green-700);
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
   .orders-empty {
     display: grid;

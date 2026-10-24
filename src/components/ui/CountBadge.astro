@@ -1,0 +1,18 @@
+---
+// Visual pill only (aria-hidden, not focusable). The parent link carries the spoken text via
+// aria-label={badgedLinkLabel('Orders', count)} → "Orders, 9 orders", so no stray whitespace from
+// the template can leak into the accessible name. Renders nothing at 0 or when unknown.
+import '@/styles/count-badge.css';
+import { badgeText } from '@/lib/count-badge';
+
+interface Props {
+  count: number | null | undefined;
+}
+const text = badgeText(Astro.props.count);
+---
+
+{text && (
+  <span class="count-badge" aria-hidden="true" data-count-badge>
+    {text}
+  </span>
+)}

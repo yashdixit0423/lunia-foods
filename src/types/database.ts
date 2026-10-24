@@ -221,9 +221,9 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "access_token_hash": string,"billing_address": Json | null,"coupon_code": string | null,"created_at": string,"discount_paise": number,"email": string,"expires_at": string | null,"fulfilment_status": Database["public"]['Enums']["fulfilment_status"],"id": string,"idempotency_key": string,"notes": string | null,"paid_at": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"phone": string,"placed_ip": string | null,"reference": string,"shipping_address": NonNullable<Json>,"shipping_paise": number,"status": Database["public"]['Enums']["order_status"],"stock_state": Database["public"]['Enums']["stock_state"],"subtotal_paise": number,"tax_breakdown": NonNullable<Json>,"tax_paise": number,"total_paise": number,"tracking_ref": string | null,"updated_at": string,"user_id": string | null
+                    "access_token_hash": string,"billing_address": Json | null,"coupon_code": string | null,"created_at": string,"discount_paise": number,"email": string,"expires_at": string | null,"fulfilment_status": Database["public"]['Enums']["fulfilment_status"],"id": string,"idempotency_key": string,"notes": string | null,"paid_at": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"phone": string,"placed_ip": string | null,"reference": string,"shipping_address": NonNullable<Json>,"shipping_paise": number,"status": Database["public"]['Enums']["order_status"],"stock_state": Database["public"]['Enums']["stock_state"],"subtotal_paise": number,"tax_breakdown": NonNullable<Json>,"tax_paise": number,"total_paise": number,"tracking_ref": string | null,"updated_at": string,"user_id": string | null,"is_open": boolean | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "is_open"
                   Insert: {
                     "access_token_hash": string,"billing_address"?: Json | null,"coupon_code"?: string | null,"created_at"?: string,"discount_paise"?: number,"email": string,"expires_at"?: string | null,"fulfilment_status"?: Database["public"]['Enums']["fulfilment_status"],"id"?: string,"idempotency_key": string,"notes"?: string | null,"paid_at"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"phone": string,"placed_ip"?: string | null,"reference": string,"shipping_address": NonNullable<Json>,"shipping_paise"?: number,"status"?: Database["public"]['Enums']["order_status"],"stock_state": Database["public"]['Enums']["stock_state"],"subtotal_paise": number,"tax_breakdown"?: NonNullable<Json>,"tax_paise"?: number,"total_paise": number,"tracking_ref"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
@@ -492,6 +492,9 @@ isOneToOne: false
 "admin_mark_paid_offline":
 { Args: { "p_order": string,"p_reason": string }; Returns: Json
                            },
+"admin_order_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_record_refund":
 { Args: { "p_amount_paise": number,"p_note": string,"p_order": string }; Returns: Json
                            },
@@ -524,6 +527,9 @@ isOneToOne: false
 "create_order":
 { Args: { "p_input": Json,"p_token_hash": string }; Returns: Json
                            },
+"description_to_blocks":
+{ Args: { "p_text": string }; Returns: Json
+                           },
 "div_round":
 { Args: { "d": number,"n": number }; Returns: number
                            },
@@ -545,6 +551,9 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_open":
+{ Args: { "o": Omit<Database["public"]['Tables']["orders"]['Row'], Database["public"]['Tables']["orders"]['ComputedFields']> }; Returns: boolean
+                           },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -556,6 +565,9 @@ isOneToOne: false
                            },
 "mark_order_paid":
 { Args: { "p_amount": number,"p_order": string,"p_raw": Json,"p_razorpay_payment_id": string }; Returns: string
+                           },
+"my_order_count":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "new_order_reference":
 { Args: Record<PropertyKey, never>; Returns: string

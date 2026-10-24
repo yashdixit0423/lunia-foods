@@ -35,7 +35,17 @@ export default defineConfig({
       name: 'serial-settings',
       use: { ...devices['Desktop Chrome'] },
       testMatch: /\.serial\.spec\.ts$/,
+      testIgnore: /order-badges\.serial\.spec\.ts$/,
       dependencies: ['mobile', 'desktop'],
+      fullyParallel: false,
+    },
+    // Global order counts: must not overlap with ANY test that creates orders. Serial files still
+    // run in parallel workers, so this gets its own project that starts after everything else.
+    {
+      name: 'serial-counts',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /order-badges\.serial\.spec\.ts$/,
+      dependencies: ['serial-settings'],
       fullyParallel: false,
     },
   ],

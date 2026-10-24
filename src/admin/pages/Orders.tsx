@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { OPEN_NOUN, useOrderCounts } from '../orderCounts';
+import { badgedLinkLabel } from '@/lib/count-badge';
 import { dateTime, money } from '../format';
 import { sb } from '../supabase';
 import {
   Badge,
   Button,
+  CountBadge,
   Empty,
   ErrorState,
   Loading,
@@ -23,6 +26,8 @@ export default function Orders() {
   const status = params.get('status') ?? '';
   const payment = params.get('payment') ?? '';
   const fulfilment = params.get('fulfilment') ?? '';
+  const view = params.get('view') === 'open' ? 'open' : 'all';
+  const counts = useOrderCounts();
   const page = Math.max(1, Number(params.get('page') ?? 1));
 
   const set = (k: string, v: string) => {
@@ -47,6 +52,9 @@ export default function Orders() {
       const term = (params.get('q') ?? '').replace(/[^A-Za-z0-9@.+_-]/g, '').slice(0, 60);
       if (term)
         query = query.or(`reference.ilike.*${term}*,email.ilike.*${term}*,phone.ilike.*${term}*`);
+      // Open tab: the database's own definition (public.is_open, a computed field) — the exact
+      // filter admin_order_counts() uses for the badge.
+      if (view === 'open') query = query.eq('is_open' as never, true as never);
       if (status) query = query.eq('status', status as never);
       if (payment === 'cod_unpaid')
         query = query
@@ -69,7 +77,39 @@ export default function Orders() {
 
   return (
     <>
-      <PageHeader title="Orders" />
+      <PageHeader
+        title="Orders"
+        subtitle={
+          counts.data && (
+            <span className="tabular" data-testid="orders-totals">
+              {counts.data.total.toLocaleString('en-IN')} total ·{' '}
+              {counts.data.open.toLocaleString('en-IN')} open
+            </span>
+          )
+        }
+      />
+      <nav className="ad-tabs" aria-label="Order views">
+        <Link
+          to="/orders?view=open"
+          aria-label={badgedLinkLabel('Open', counts.data?.open, OPEN_NOUN)}
+          aria-current={view === 'open' ? 'page' : undefined}
+          className={view === 'open' ? 'is-active' : undefined}
+        >
+          Open
+          <CountBadge count={counts.data?.open} />
+        </Link>
+        <Link
+          to="/orders"
+          aria-current={view === 'all' ? 'page' : undefined}
+          className={view === 'all' ? 'is-active' : undefined}
+        >
+          All orders
+        </Link>
+      </nav>
+      <p className="ad-muted ad-small">
+        Open = payment confirmed (paid, or cash on delivery placed) and not yet delivered, returned,
+        cancelled or refunded.
+      </p>
       <form
         className="ad-filters"
         role="search"
@@ -116,7 +156,7 @@ export default function Orders() {
           onChange={(e) => set('fulfilment', e.target.value)}
         >
           <option value="">Any</option>
-          <option value="open">To fulfil</option>
+          <option value="open">Not shipped yet</option>
           <option value="processing">Processing</option>
           <option value="packed">Packed</option>
           <option value="shipped">Shipped</option>
