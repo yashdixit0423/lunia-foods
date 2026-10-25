@@ -29,6 +29,11 @@ import {
   type FormOut,
 } from './product-form';
 
+// Host shown in the admin search-result preview (from PUBLIC_SITE_URL, baked in at build time).
+const SITE_HOST = String(import.meta.env.PUBLIC_SITE_URL || 'https://luniafoods.com')
+  .replace(/^https?:\/\//, '')
+  .replace(/\/+$/, '');
+
 export default function ProductEdit() {
   const { id = 'new' } = useParams();
   const isNew = id === 'new';
@@ -453,7 +458,9 @@ export default function ProductEdit() {
               />
             </div>
             <div className="ad-serp" aria-label="Search result preview">
-              <p className="ad-serp-url">luniafoods.in › product › {slug || '…'}</p>
+              <p className="ad-serp-url">
+                {SITE_HOST} › product › {slug || '…'}
+              </p>
               <p className="ad-serp-title">{previewTitle}</p>
               <p className="ad-serp-desc">{previewDesc}</p>
             </div>
