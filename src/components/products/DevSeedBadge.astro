@@ -1,19 +1,21 @@
 ---
-// Shown on every unverified (DEV SEED) catalogue item in local preview mode.
+// Shown on every unverified (dev-seed) catalogue item in local preview mode (astro dev only).
 interface Props {
   block?: boolean;
 }
 const { block = false } = Astro.props;
 ---
 
-{block ? (
-  <div class="devseed-banner" role="note">
-    <strong>DEV SEED — NOT LIVE.</strong> Unverified placeholder data shown in local preview only.
-    Prices, stock and details are not real and this item is not visible on the public site.
-  </div>
-) : (
-  <span class="devseed-badge">DEV SEED — NOT LIVE</span>
-)}
+{/* Dev server only: production builds contain no dev-seed label at all. */}
+{import.meta.env.DEV &&
+  (block ? (
+    <div class="devseed-banner" role="note">
+      <strong>DEV SEED — NOT LIVE.</strong> Unverified placeholder data shown in local preview only.
+      Prices, stock and details are not real and this item is not visible on the public site.
+    </div>
+  ) : (
+    <span class="devseed-badge">DEV SEED — NOT LIVE</span>
+  ))}
 
 <style>
   .devseed-badge {

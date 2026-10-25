@@ -241,7 +241,7 @@ const path = Astro.url.pathname;
           meta.textContent = [
             item.brand,
             item.price && (item.from ? `from ${item.price}` : item.price),
-            item.devSeed && 'DEV SEED',
+            import.meta.env.DEV && item.devSeed && 'DEV SEED', // dev-only label
           ]
             .filter(Boolean)
             .join(' · ');

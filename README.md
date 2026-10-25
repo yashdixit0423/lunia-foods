@@ -104,7 +104,7 @@ src/admin/          admin SPA (mounted at /admin)
 - **Security:** a CSP with per-page script hashes (no `unsafe-inline`/`unsafe-eval` for scripts), HSTS,
   nosniff, frame denial, Permissions-Policy; rate limits on enquiries, newsletter, order creation and order
   lookup (SQL-tested).
-- Deploying: **docs/DEPLOYMENT.md**.
+- Deploying: **docs/HOSTINGER.md** (checklist) and **docs/DEPLOYMENT.md** (background). `npm start` runs the built server (`node dist/server/entry.mjs`, `HOST`/`PORT` from the environment).
 
 ## Rules this codebase enforces
 

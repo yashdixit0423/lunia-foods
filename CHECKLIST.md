@@ -105,3 +105,9 @@ Legend: ✅ done and verified · ⚠️ partial · ❌ blocked · ⏭️ deferre
 - ✅ Admin/staff: sidebar (also the mobile menu), Dashboard "Open orders" tile (replaces "To fulfil", which used a narrower rule) + Recent orders link, Orders page Open/All tabs and "N total · N open" heading. TanStack Query: 60 s refetch, refetch on focus, invalidated by every order change; hidden on error
 - ✅ Tests: 8 unit, 13 SQL (222 total), 6 Playwright (customer 0 / 3 orders, admin live decrease without reload, Open tab match, staff, hidden on error, 360 px, axe)
 - ⚠️ The 60-second refetch is configured, not timed in a test. The site header has no account menu listing Orders (it's a single link), and public pages stay session-free, so no badge there
+
+## Pre-launch ✅
+
+- ✅ WhatsApp live: `+91 94241 30839` (wa.me `919424130839`), demo off (migration 0009); E2E checks product + bag links incl. Hindi encoding
+- ✅ Production = migrations only (brands/categories moved into 0009, no products/prices/stock); seed.sql local-only; dev-seed labels and catalogue preview compile out of production builds (`import.meta.env.DEV`)
+- ✅ `npm start` (`node dist/server/entry.mjs`, HOST/PORT); `.env.example` PRODUCTION section; docs/HOSTINGER.md

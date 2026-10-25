@@ -14,31 +14,102 @@ async function variantId(sku: string) {
   return data?.id as string;
 }
 
-test.describe('WhatsApp (demo number)', () => {
-  test('floating button: labelled, correct wa.me link, tracked, demo preview instead of a real chat', async ({
+const WA = /^https:\/\/wa\.me\/919424130839\?text=/; // business number, demo mode off
+
+test.describe('WhatsApp (business number)', () => {
+  test('floating button: labelled, real wa.me link, tracked, opens WhatsApp in a new tab', async ({
     page,
+    context,
   }) => {
+    // Never reach the real WhatsApp from tests.
+    await context.route(/wa\.me|whatsapp\.com/, (r) => r.fulfill({ status: 200, body: 'ok' }));
     await page.goto('/');
     const fab = page.getByRole('link', { name: 'Chat with Lunia Foods on WhatsApp' });
     await expect(fab).toBeVisible();
     const href = await fab.getAttribute('href');
-    expect(href).toMatch(/^https:\/\/wa\.me\/919000000000\?text=/);
+    expect(href).toMatch(WA);
     expect(textOf(href)).toBe('Hello Lunia Foods, I have a question.');
+    await expect(page.locator('[data-wa-demo]')).toHaveCount(0); // no demo preview dialog
 
-    await fab.click();
-    const dialog = page.getByRole('dialog', { name: 'WhatsApp preview' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('Demo mode')).toBeVisible();
-    await expect(dialog.locator('[data-wa-msg]')).toHaveText(
-      'Hello Lunia Foods, I have a question.',
-    );
-    await expect(page).toHaveURL(/localhost:\d+\/$/); // no navigation away
+    const [popup] = await Promise.all([page.waitForEvent('popup'), fab.click()]);
+    expect(popup.url()).toMatch(WA);
+    await popup.close();
     const events = await page.evaluate(
       () => (window.lfEvents ?? []) as { event: string; context?: string }[],
     );
     expect(events).toContainEqual({ event: 'whatsapp_click', context: 'floating' });
-    await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(dialog).toBeHidden();
+  });
+
+  test('product and bag links open the business number with the message encoded (Hindi intact)', async ({
+    page,
+    context,
+  }) => {
+    await context.route(/wa\.me|whatsapp\.com/, (r) => r.fulfill({ status: 200, body: 'ok' }));
+    // Product link
+    await page.goto(PRODUCT);
+    const link = page.getByRole('link', { name: 'Enquire on WhatsApp' });
+    const href = (await link.getAttribute('href')) ?? '';
+    expect(href).toMatch(WA);
+    expect(href).not.toMatch(/ /); // fully percent-encoded
+    const [popup] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+    expect(decodeURIComponent(new URL(popup.url()).searchParams.get('text') ?? '')).toContain(
+      `${FIX.product.name} (1 kg)`,
+    );
+    await popup.close();
+
+    // Bag link, with a Hindi product name round-tripping through the URL. A dedicated product
+    // (e2e- slug, removed by fixture clean-up) so shared fixtures aren't touched mid-run.
+    const db = adminClient();
+    const hindi = 'चक्की आटा';
+    const slug = `e2e-hindi-${Date.now()}-${test.info().project.name}`;
+    const { data: cat } = await db
+      .from('categories')
+      .select('id')
+      .eq('slug', FIX.category.slug)
+      .single();
+    const { data: prod, error: pErr } = await db
+      .from('products')
+      .insert({
+        slug,
+        name: `Hindi Test ${hindi}`,
+        category_id: cat?.id ?? null,
+        status: 'published',
+        data_verified: true,
+      })
+      .select('id')
+      .single();
+    if (pErr) throw pErr;
+    const { data: variant, error: vErr } = await db
+      .from('product_variants')
+      .insert({
+        product_id: prod.id,
+        sku: `E2E-HI-${Date.now() % 1e8}`,
+        label: '1 kg',
+        price_paise: 10000,
+        gst_rate_bp: 500,
+      })
+      .select('id')
+      .single();
+    if (vErr) throw vErr;
+    await db.from('inventory').insert({ variant_id: variant.id, on_hand: 10 });
+    try {
+      await page.evaluate(
+        (v) => localStorage.setItem('lf-cart-v1', JSON.stringify([{ variantId: v, qty: 1 }])),
+        variant.id,
+      );
+      await page.goto('/cart');
+      const bag = page.getByRole('link', { name: 'Ask about these items on WhatsApp' });
+      await expect(bag).toHaveAttribute('href', WA);
+      const bagHref = (await bag.getAttribute('href')) ?? '';
+      expect(bagHref).toContain(encodeURIComponent(hindi)); // UTF-8 percent-encoded
+      expect(textOf(bagHref)).toContain(`Hindi Test ${hindi} (1 kg) × 1`); // decodes back exactly
+      const [popup] = await Promise.all([page.waitForEvent('popup'), bag.click()]);
+      expect(popup.url()).toMatch(WA);
+      expect(new URL(popup.url()).searchParams.get('text')).toContain(hindi);
+      await popup.close();
+    } finally {
+      await db.from('products').delete().eq('id', prod.id);
+    }
   });
 
   test('homepage banner renders with the number configured', async ({ page }) => {
@@ -155,7 +226,7 @@ test.describe('WhatsApp (demo number)', () => {
   }) => {
     await page.goto('/contact');
     await expect(page.getByRole('heading', { name: 'Chat on WhatsApp' })).toBeVisible();
-    await expect(page.locator('.contact-wa').getByText('+91 90000 00000')).toBeVisible();
+    await expect(page.locator('.contact-wa').getByText('+91 94241 30839')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
     for (const route of ['/', '/contact', PRODUCT]) {
       await page.emulateMedia({ reducedMotion: 'reduce' });

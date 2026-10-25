@@ -3,27 +3,21 @@
 Click-to-chat only: the site builds `https://wa.me/<number>?text=<message>` links. Nothing is sent
 automatically and no WhatsApp API or account is involved.
 
-## Current state: DEMO
+## Current state: LIVE
 
-| Setting (`site_settings.whatsapp`) | Value now         | Meaning                                                                                                                                                                 |
-| ---------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `phone`                            | `+91 90000 00000` | **Placeholder** chosen for client previews. It is not the business number                                                                                               |
-| `demo`                             | `true`            | Clicking any WhatsApp button shows a "Demo mode" preview of the exact message instead of opening a chat with the placeholder number, which could belong to someone else |
+Migration `20261025000009_prelaunch.sql` sets the business number and turns demo mode off:
 
-## Going live
+| `site_settings.whatsapp` key | Value             | Notes                                                                        |
+| ---------------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `phone`                      | `+91 94241 30839` | Business number. Links use the wa.me form `919424130839`                     |
+| `demo`                       | `false`           | Every WhatsApp button opens `https://wa.me/919424130839?text=…` in a new tab |
 
-1. Set `phone` to the business WhatsApp number (any format: `98765 43210`, `+91 98765 43210`, `919876543210`).
-2. Set `demo` to `false`.
+The number lives in the database, not in an environment variable, so it can be changed in **Admin → Site
+content & settings → WhatsApp** without a rebuild. `PUBLIC_WHATSAPP_NUMBER` in `.env.example` is for
+reference only; the app doesn't read it.
 
-No code change or redeploy is needed. Pages read settings on each request (CDN-cached for up to 5 minutes).
-Until Phase 5 adds the admin screen, update it in Supabase Studio, or with SQL:
-
-```sql
-update site_settings set value = value || '{"phone":"+91 98765 43210","demo":false}' where key = 'whatsapp';
-```
-
-To hide WhatsApp everywhere, set `phone` to `""`. Every button, the floating button and the homepage banner disappear, and the
-contact form remains.
+To preview messages without opening WhatsApp (e.g. for a demo), set `demo` back to `true` in the same
+admin screen. Leave `phone` empty to hide every WhatsApp element (the contact form stays).
 
 ## Where it appears
 

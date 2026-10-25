@@ -1,5 +1,7 @@
 # Deployment
 
+> **Hostinger:** step-by-step checklist in [docs/HOSTINGER.md](HOSTINGER.md). Production is migrations only; `supabase/seed.sql` is for local development and is never run by `db push`.
+
 Status: **not deployed yet.** Everything below has been run against the local Supabase stack. The cloud steps
 are written from that setup and still need a first real run. Items marked ⚠️ depend on business decisions or
 accounts (docs/BUSINESS_INFO_REQUIRED.md #7, #16, #17).
